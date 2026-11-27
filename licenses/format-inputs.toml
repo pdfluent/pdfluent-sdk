@@ -1,0 +1,50 @@
+# T21 direct dependency review. All versions already present in Cargo.lock;
+# no competitor sources were read. Inventory only, not a security audit.
+# cargo-vet retains existing imported audits/exemptions for these versions.
+[format-extract]
+license = "AGPL-3.0-only OR LicenseRef-PDFluent-Commercial"
+publish = false
+
+[dependencies.tiff]
+version = "0.11.3"
+license = "MIT"
+upstream = "https://github.com/image-rs/image-tiff"
+features = ["deflate", "fax", "jpeg", "lzw"]
+check = "Pure Rust default features; zstd and webp not enabled by this crate. Existing cargo-vet exemption is safe-to-deploy, not an audit."
+
+[dependencies.image]
+version = "0.25.10"
+license = "MIT OR Apache-2.0"
+features = ["png", "jpeg"]
+check = "Default features disabled. Existing workspace version and vet evidence reused."
+
+[dependencies.roxmltree]
+version = "0.20.0"
+license = "MIT OR Apache-2.0"
+check = "Existing workspace dependency; DTD disabled, no external resolver."
+
+[dependencies.encoding_rs]
+version = "0.8.35"
+license = "(Apache-2.0 OR MIT) AND BSD-3-Clause"
+check = "Existing dependency; code-page decoding only."
+
+[dependencies.serde_json]
+license = "MIT OR Apache-2.0"
+check = "Existing workspace dependency; JSON parsing and escaping."
+
+[dependencies.thiserror]
+license = "MIT OR Apache-2.0"
+check = "Existing workspace dependency; typed errors."
+
+# #1055: the OLE2 container of the legacy Word, Excel and PowerPoint input
+# (crates/mail-office-input). The record formats on top of it are our own code,
+# written from [MS-DOC], [MS-XLS] and [MS-PPT] (Open Specification Promise).
+[mail-office-input]
+license = "AGPL-3.0-only OR LicenseRef-PDFluent-Commercial"
+publish = false
+
+[dependencies.cfb]
+version = "0.7.3"
+license = "MIT"
+upstream = "https://github.com/mdsteele/rust-cfb"
+check = "Compound File Binary container reader only, no code of it is copied; reads from a bounded in-memory cursor. No converter is called."

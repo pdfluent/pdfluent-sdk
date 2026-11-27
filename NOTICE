@@ -16,6 +16,10 @@ their respective open-source licenses:
   pdfluent-lopdf       MIT
                        (forked from lopdf, https://crates.io/crates/lopdf)
 
+  napi-derive-backend  MIT
+                       (patched copy of napi-rs's napi-derive-backend 1.0.75,
+                        https://github.com/napi-rs/napi-rs; vendor/napi-derive-backend)
+
   pdfluent-cff         MIT OR Apache-2.0
                        (forked from cff-parser)
 
@@ -56,18 +60,17 @@ The original copyright notices for these upstream projects are preserved
 in their respective source files and in the THIRD_PARTY_LICENSES.txt file.
 
 ============================================================================
-DUAL-LICENSED COMPONENTS (AGPL-3.0-only OR PDFluent Commercial Licence)
+MIT-LICENSED COMPONENTS (MIT, Copyright (c) 2026 Innovation Trigger B.V.)
 ============================================================================
 
-The following crates are PDFluent's own work and are available under two
-licences, at your option: the GNU AGPLv3, or the PDFluent Commercial Licence.
-See the LICENSE file in this repository.
+The following crates are PDFluent's own work and are licensed under the MIT
+licence from release 1.6.0. See the LICENSE file in this repository. Releases
+up to and including 1.5.x were published under the AGPL-3.0-only OR PDFluent
+Commercial Licence offer, and the copies of those releases keep the terms they
+were published under.
 
-The AGPL is the complete product; no feature is withheld and nothing expires.
-It asks that you offer your users the corresponding source under the same
-licence if you convey the software or let them use a modified version over a
-network. The commercial licence is the alternative for anyone who cannot do
-that. See https://pdfluent.com/sdk/pricing.
+Nothing is withheld and nothing expires: there is no licence key, no tier and
+no activation call.
 
   pdfluent             — the unified facade SDK
   pdf-engine           — orchestration and document model
@@ -79,11 +82,17 @@ that. See https://pdfluent.com/sdk/pricing.
                           to read the character codes of a predefined CMap;
                           © 1990-2023 Adobe, BSD-3-Clause; that licence
                           ships inside the crate as
-                          resources/cid-tables/LICENSE-Adobe-CMap.txt)
+                          resources/cid-tables/LICENSE-Adobe-CMap.txt;
+                          the Adobe Glyph List, unmodified, compiled in to
+                          map glyph names to Unicode; © 2002-2019 Adobe,
+                          BSD-3-Clause; its licence text is the header of
+                          resources/agl/glyphlist.txt)
   pdf-redact           — content redaction
   pdfluent-sign        — digital signatures (PAdES, S/MIME)
   pdf-compliance       — PDF/A, PDF/UA, PDF/X validation and conversion
   pdfluent-extract     — text and image extraction
+  docx-extract         - DOCX extraction to blocks
+  markup-extract       - HTML, Markdown and plain-text extraction to blocks
   epub-extract         — EPUB content extraction
   pdfluent-forms       — AcroForm support
   pdf-annot            — annotations
@@ -92,6 +101,8 @@ that. See https://pdfluent.com/sdk/pricing.
   xlsx-extract         — XLSX workbook extraction to engine blocks
   pdf-pptx             — PowerPoint PPTX export
   pptx-extract         — PowerPoint PPTX extraction to blocks
+  format-extract       - image, CSV, JSON, XML and RTF input extraction
+  mail-office-input    - email, OpenDocument and legacy Office input extraction
   pdf-invoice          — FDF/XFDF form data exchange and ZUGFeRD/Factur-X
   pdf-text-format      — text run formatting
   pdf-standard-fonts   — the Standard 14 font programs, compiled in
@@ -106,6 +117,9 @@ that. See https://pdfluent.com/sdk/pricing.
                           LICENSE-NotoNaskhArabic.txt. "Noto" is a trademark of
                           Google LLC, named as a fact about the bytes and not
                           as an endorsement)
+  pdf-render-types     — the types shared by every version of the renderer crates
+                         (RasterQuality, PdfData, StandardFont); carries the 14 Foxit
+                         font programs, BSD-3-Clause, notice in its LICENSE-FOXIT
   pdf-ocr              — OCR integration
   pdf-xfa              — XFA processing engine
   xfa-dom-resolver     — XFA DOM
@@ -115,31 +129,123 @@ that. See https://pdfluent.com/sdk/pricing.
   xfa-json             — XFA JSON conversion
   pdfluent-cli         — command-line interface over the facade
 
-The Software produces the same output whether or not a commercial licence is
-held: there is no licence key, nothing is withheld and no marker is added
+The Software has no licence key, nothing is withheld and no marker is added
 (#226). Documents carry "PDFluent" in the PDF Producer entry and in XMP
-metadata, which either licence lets you replace or remove in your own build.
-See LICENSE-COMMERCIAL §4.
+metadata, which the MIT licence lets you replace or remove in your own build.
 
 ============================================================================
-EVALUATION
+PORTED RULES (permissive upstream, logic re-expressed in Rust)
 ============================================================================
 
-Every crate above may be evaluated with nothing asked in return: no key, no
-sign-up, no time limit. There is no separate evaluation build -- what you
-install is the whole product, under the AGPLv3.
+Some extraction rules are re-expressed in Rust from permissively licensed
+projects. No upstream source file is copied; the rule, its constants and its
+order of checks are ported, and each ported file carries its own attribution
+header. Changes against the original are stated in that header.
 
-What an evaluation ends with is a choice of licence rather than an expiry:
-the AGPL and its obligation to offer your users the corresponding source, or
-the commercial licence, which removes that obligation. The commercial route
-is self-service and yearly -- Commercial EUR 999 per organisation, OEM Startup
-EUR 2,499 and OEM EUR 9,999 per product (LICENSE-COMMERCIAL §2a). Nothing is
-delivered but an order confirmation and a licence document; there is no key.
-Questions before buying: hello@pdfluent.com.
+  folio 0.11.7 (commit 085334b8c1bcd273946c39b892054065dd74ac28)
+    https://github.com/KenWuqianghao/folio -- Apache License 2.0
+    Ported: the heading test `_is_heading` and its margin bands, as the
+    veto in crates/pdf-engine/src/learned/heading_veto.rs (R058).
+    Ported: `_margin_candidate`, the running-head set of `reorder` and the
+    no-letter and star-note refusals of `_is_heading`, as R140 and R141 in
+    crates/pdf-engine/src/heading_situations.rs.
+
+  kordoc 4.15.7 (https://github.com/chrisryugj/kordoc) -- MIT License
+    Copyright (c) 2026 chrisryugj
+    Ported: the no-letter demotion of `demoteNonHeadingRoles`, as R140 in
+    crates/pdf-engine/src/heading_situations.rs.
+    Ported (lane L3): the heading component as a whole, as R150 to R162 in
+    crates/pdf-engine/src/kordoc_headings.rs, from src/pdf/block-detect.ts
+    (detectHeadings, isChapterNumber, mergeStackedHeadingLines,
+    detectTypographyHeadings, detectDocumentStyleHeadings,
+    detectSiblingStyleHeadings, detectRepeatedPageLabels,
+    detectPageLeadHeadings, refineDocumentStyleHeadings,
+    detectMarkerHeadings) and src/pdf/heading-demote.ts
+    (demoteNonHeadingRoles), kordoc 4.15.7, git c7296a7.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to permit
+    persons to whom the Software is furnished to do so, subject to the
+    following conditions: The above copyright notice and this permission
+    notice shall be included in all copies or substantial portions of the
+    Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+  ocrmac 1.0.1 (https://github.com/straussmaximilian/ocrmac) -- MIT License
+    Copyright (c) 2022 Maximilian Strauss
+    Ported: the Vision request configuration of the macOS system OCR in
+    crates/pdf-ocr/src/system.rs (recognition level, recognition languages).
+
+  Docling (https://github.com/docling-project/docling) -- MIT License
+    Copyright (c) the Docling authors
+    Ported: the default recognition language list of `OcrMacOptions`, in
+    crates/pdf-ocr/src/system.rs.
+
+  The MIT permission text of both is in THIRD_PARTY_LICENSES.txt.
+
+The full Apache License 2.0 text for folio, and the copyright notice and
+permission text of the tiff crate, are in THIRD_PARTY_LICENSES.txt.
+
+The models compiled into pdf-engine (heading_level_979, heading_lines_979,
+reading_order_979) were trained on pages of arXiv papers (CC BY 4.0 or CC0
+1.0) and PMC papers (CC BY); the author, title, licence and link of every paper
+are in crates/pdf-engine/third_party/learned-979-ATTRIBUTION.tsv.
+
+The full record, with what was ported and what was changed, is in
+docs/third-party-provenance.md.
+
+============================================================================
+USE
+============================================================================
+
+Every crate above may be used, modified and redistributed, commercially or
+not, under the terms of the MIT licence, with nothing asked in return beyond
+keeping the copyright and permission notice. There is no separate evaluation
+build and no key.
 
   Licensing: https://pdfluent.com/docs/licensing
-  Pricing:   https://pdfluent.com/sdk/pricing
   Terms:     https://pdfluent.com/terms
+
+============================================================================
+LINKED THIRD-PARTY LIBRARIES (permissive, compiled in)
+============================================================================
+
+  rxing 0.9.2          Apache-2.0
+                       (https://github.com/rxing-core/rxing, a Rust port of
+                        ZXing, Copyright ZXing authors and the rxing
+                        contributors; reads barcodes and QR codes behind the
+                        `barcode` feature of pdf-engine and pdfluent. It and
+                        its helper crate rxing-one-d-proc-derive are used
+                        unmodified. The Apache License 2.0 text is in
+                        THIRD_PARTY_LICENSES.txt.)
+
+  Apache OpenDAL 0.59.5   Apache-2.0
+                       (https://github.com/apache/opendal; reads and writes
+                        documents by URI in pdf-storage, which the Python
+                        wheel links. Used unmodified. Its NOTICE file and
+                        the Apache License 2.0 text are in
+                        THIRD_PARTY_LICENSES.txt.)
+
+  Apache Arrow 58 and Apache Parquet 58   Apache-2.0
+                       (https://github.com/apache/arrow-rs; record batches,
+                        IPC and Parquet files in pdf-columnar, which the
+                        Python wheel links. Used unmodified. Any NOTICE file
+                        a crate ships is reproduced in THIRD_PARTY_LICENSES.txt.)
+
+  ring, rustls, hyper, reqwest, quinn, ureq and their helper crates
+                       MIT, Apache-2.0, ISC and OpenSSL-style terms (the TLS
+                        and HTTP client stack that OpenDAL and pdf-storage
+                        use for remote locations. TLS is rustls with ring.
+                        Each crate's licence text is in
+                        THIRD_PARTY_LICENSES.txt.)
 
 ============================================================================
 CONTACT

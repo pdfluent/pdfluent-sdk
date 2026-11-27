@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Innovation Trigger B.V.
 #
-# PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-# the PDFluent Commercial Licence. See the LICENSE file in this repository --
+# Licensed under the MIT licence. See the LICENSE file in this repository --
 # that file travels with the copy you received, which a URL does not.
 """The README-claims guard refuses what it should, and only that (#358).
 
@@ -24,14 +23,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import a_readme_figure_carries_a_claim_id as guard  # noqa: E402
 
-MINIMUM_CASES = 16  # FLOOR
+MINIMUM_CASES = 20  # FLOOR
 
-LICENCE = ("## Licence\n\nAGPL-3.0 or a commercial licence, at your option. "
-           f"Sold at {guard.PRICING}.\n")
+LICENCE = "## Licence\n\nMIT. See LICENSE.\n"
 CLEAN = "# pkg\n\nA PDF crate. Body.\n\n" + LICENCE
 
 
-def crate(root: pathlib.Path, readme: str, licence: str = "AGPL-3.0-only OR LicenseRef-PDFluent-Commercial",
+def crate(root: pathlib.Path, readme: str, licence: str = "MIT",
           publish: bool = True) -> str:
     d = root / "crates" / "pkg"
     d.mkdir(parents=True, exist_ok=True)
@@ -60,7 +58,7 @@ def main() -> int:
             return guard.judge(root, [rel], descriptions={})
 
     p = one(CLEAN)
-    case("a README with no figure and the dual licence passes", p == [], str(p))
+    case("a README with no figure and the MIT licence passes", p == [], str(p))
 
     p = one(CLEAN + "\nConversion has a 99.8% pass rate on the corpus.\n")
     case("a percentage with no claim ID is fatal",
@@ -75,6 +73,19 @@ def main() -> int:
     p = one(CLEAN + "\nThe same code scored 286/300 on macOS.\n")
     case("a ratio such as 286/300 with no ID is fatal",
          any("a ratio" in x for x in p), str(p))
+
+    p = one(CLEAN + '\n<table><tr><td width="33%" valign="top">A cell.</td>'
+                    "<td width='50%'>Another.</td></tr></table>\n"
+                    '<img src="x.png" height="40%" alt="x"/>\n')
+    case("an HTML width or height attribute in percent is not a claim", p == [], str(p))
+
+    p = one(CLEAN + '\n<td width="33%" valign="top">It converts 99.8% of the corpus.</td>\n')
+    case("a real percentage next to a width attribute still needs its ID",
+         any("a percentage with no claim ID" in x for x in p), str(p))
+
+    p = one(CLEAN + "\nA third of the table, 33% wide, is the Rust column.\n")
+    case("a percentage in prose that says width is still a claim",
+         any("a percentage with no claim ID" in x for x in p), str(p))
 
     p = one(CLEAN + "\nValidates PDF/A-1b/2b/3b. Rotation is 0/90/180/270 degrees.\n")
     case("PDF/A-1b/2b/3b and 0/90/180/270 are not ratios", p == [], str(p))
@@ -117,12 +128,16 @@ def main() -> int:
          sum("names" in x for x in p) == 2, str(p))
 
     p = one("# pkg\n\nBody. See LICENSE for the license.\n")
-    case("a README that talks about the licence without stating the dual offer is fatal",
-         any("never states it" in x for x in p) and any("does not link" in x for x in p), str(p))
+    case("a README that talks about the licence without stating MIT is fatal",
+         any("never states it" in x for x in p), str(p))
+
+    p = one("# pkg\n\nMIT.\n\nAGPL-3.0 or a commercial licence, at your option.\n")
+    case("a README that still states the retired dual offer is fatal",
+         any("retired dual offer" in x for x in p), str(p))
 
     p = one("# pkg\n\nA fork. **MIT OR Apache-2.0**, preserved from upstream.\n",
             licence="Apache-2.0 OR MIT")
-    case("a permissive fork is not asked to state the dual offer", p == [], str(p))
+    case("a permissive fork is not asked to state MIT", p == [], str(p))
 
     with tempfile.TemporaryDirectory() as d:
         root = pathlib.Path(d)

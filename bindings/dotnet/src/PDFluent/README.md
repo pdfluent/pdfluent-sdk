@@ -121,17 +121,11 @@ The project generates a NuGet package with native library bundling per platform:
 
 ## Licence
 
-AGPL-3.0 or a commercial licence, at your option. The AGPL is the default and
-the complete product: there is no licence key, no activation call and no tier,
-and every feature works in every build. If you cannot accept the copyleft
-obligation, the commercial licence is sold yearly and self-service at
-[pdfluent.com/sdk/pricing](https://pdfluent.com/sdk/pricing), in four options: Commercial (per
-organisation), OEM Startup and OEM (per product), and Priority support (an
-add-on). The two texts are `LICENSE` and `LICENSE-COMMERCIAL` in this package.
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Innovation Trigger B.V.
 
 ## Links
 
 - **Documentation:** <https://pdfluent.com/docs>
 - **Pricing:** <https://pdfluent.com/sdk/pricing>
 - **PDFluent editor** (source-available): <https://github.com/pdfluent/pdfluent>. The free desktop app this SDK powers.
-- Built by [Innovation Trigger BV](https://pdfluent.com)
+- Built by [Innovation Trigger B.V.](https://pdfluent.com)

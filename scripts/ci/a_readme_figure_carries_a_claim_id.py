@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Innovation Trigger B.V.
 #
-# PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-# the PDFluent Commercial Licence. See the LICENSE file in this repository --
+# Licensed under the MIT licence. See the LICENSE file in this repository --
 # that file travels with the copy you received, which a URL does not.
 """A figure in a README carries a claim ID, and no README sells the withdrawn
 model (#358, precondition 4 of the 1.0.0 release).
@@ -41,10 +40,10 @@ WHAT IT CHECKS, on every README a registry renders or a stranger lands on
               Saying the model does NOT exist ("no licence key, no activation
               call and no tier") is allowed; that sentence is what a reader
               needs.
-  the seam    every README that states the licence states it as AGPL-3.0 or a
-              commercial licence, and points at the pricing page that sells it
-              (https://pdfluent.com/sdk/pricing), so the offer is not spelled a
-              second way in a place the offer guard cannot see.
+  the seam    every README that states the licence states it as MIT (the SDK is
+              MIT since 1.6.0, #1583), so the licence is not spelled a second
+              way in a place the licence guards cannot see. Until 1.5.x this was
+              "AGPL-3.0 or a commercial licence" plus a link to the pricing page.
   internal    no internal programme name (Wave 2, Track G, G1, Round 1), no
               internal tracker reference (#358), no link to pdfluent-internal.
               Those mean nothing to a reader of a registry page and they name
@@ -103,6 +102,11 @@ DESCRIPTIONS: dict[str, tuple[str, str]] = {
 
 CLAIM_ID = re.compile(r"\bclaim [A-E]\d{2}\b", re.IGNORECASE)
 
+# `width="33%"` and `height='50%'` are layout attributes of an HTML table or image, not a
+# measurement. They are removed from a line before the figure patterns read it, and only
+# when the whole attribute is quoted: `width 33%` in prose still counts.
+HTML_SIZE_ATTRIBUTE = re.compile(r"""\b(?:width|height)\s*=\s*(?:"\d+(?:\.\d+)?%"|'\d+(?:\.\d+)?%')""", re.I)
+
 FIGURES: list[tuple[str, re.Pattern[str]]] = [
     # `%20` in a share URL is an escape, not a percentage: a percent sign followed
     # by two hex digits is skipped.
@@ -146,7 +150,7 @@ INTERNAL: list[tuple[str, re.Pattern[str]]] = [
     ("an internal tracker reference", re.compile(r"(?<![\w/])#\d{3,4}\b|pdfluent-internal")),
 ]
 
-LICENCE_LINE = re.compile(r"AGPL-3\.0 or a commercial licence", re.I)
+LICENCE_LINE = re.compile(r"\bMIT\b")
 
 
 def shipped_readmes(root: pathlib.Path) -> list[str]:
@@ -204,8 +208,9 @@ def judge_text(text: str, name: str, *, states_licence: bool = True) -> tuple[li
             ids += 1
         for number, line in paragraph:
             if not covered:
+                scanned = HTML_SIZE_ATTRIBUTE.sub("", line)
                 for what, pattern in FIGURES:
-                    if pattern.search(line):
+                    if pattern.search(scanned):
                         problems.append(
                             f"{name}:{number}: carries {what} with no claim ID -- "
                             f"`{line.strip()[:120]}`")
@@ -220,32 +225,37 @@ def judge_text(text: str, name: str, *, states_licence: bool = True) -> tuple[li
         mentions = re.search(r"licen[cs]e", text, re.I)
         if mentions and not LICENCE_LINE.search(text):
             problems.append(
-                f"{name}: talks about the licence but never states it as "
-                f"'AGPL-3.0 or a commercial licence'")
-        if mentions and PRICING not in text:
+                f"{name}: talks about the licence but never states it as 'MIT'")
+        if re.search(r"AGPL-3\.0 or a commercial licence", text, re.I):
             problems.append(
-                f"{name}: talks about the licence but does not link {PRICING}, "
-                f"where the commercial one is sold")
+                f"{name}: still states the retired dual offer 'AGPL-3.0 or a "
+                f"commercial licence'; the SDK is MIT since 1.6.0")
     return problems, ids
 
 
 def owns_licence(root: pathlib.Path, rel: str) -> bool:
-    """Whether this README speaks for a crate PDFluent licenses.
+    """Whether this README speaks for a crate PDFluent licenses (the SDK).
 
-    A forked crate under Apache-2.0 OR MIT must NOT state the dual offer --
-    `a_forked_readme_sends_you_upstream.py` fails it if it does -- so the seam
-    check reads the manifest beside the README and asks only the crates whose
-    `license` field carries the commercial reference. Everything outside
+    A forked crate under Apache-2.0 OR MIT keeps its upstream licence and must
+    NOT state ours -- `a_forked_readme_sends_you_upstream.py` fails it if it does
+    -- so the seam check asks only the crates booked `sdk` on the licence
+    boundary. Without a boundary map (a fixture tree) it falls back to the
+    manifest beside the README declaring exactly `MIT`. Everything outside
     `crates/` (the landing page, the two binding READMEs) is ours.
     """
     if not rel.startswith("crates/"):
         return True
-    manifest = root / pathlib.Path(rel).parent / "Cargo.toml"
+    d = pathlib.Path(rel).parent
+    kaart = root / "docs/licensing/boundary.toml"
+    if kaart.is_file():
+        import tomllib
+        rijen = tomllib.loads(kaart.read_text(encoding="utf-8")).get("crate", [])
+        return any(r["dir"] == str(d) and r.get("side") == "sdk" for r in rijen)
+    manifest = root / d / "Cargo.toml"
     if not manifest.is_file():
         return True
-    text = manifest.read_text(encoding="utf-8", errors="replace")
-    m = re.search(r'^license\s*=\s*"(.*)"', text, re.M)
-    return bool(m and "LicenseRef-PDFluent-Commercial" in m.group(1))
+    m = re.search(r'^license\s*=\s*"(.*)"', manifest.read_text(encoding="utf-8", errors="replace"), re.M)
+    return bool(m and m.group(1) == "MIT")
 
 
 def read_description(root: pathlib.Path, path: str, how: str) -> str | None:
