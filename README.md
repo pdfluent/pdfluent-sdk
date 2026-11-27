@@ -15,7 +15,7 @@
 [![npm](https://img.shields.io/npm/v/%40pdfluent%2Fnode?label=npm&color=111111)](https://www.npmjs.com/package/@pdfluent/node)
 [![NuGet](https://img.shields.io/nuget/v/PDFluent?label=NuGet&color=111111)](https://www.nuget.org/packages/PDFluent)
 [![Maven Central](https://img.shields.io/maven-central/v/com.pdfluent/pdfluent?label=Maven&color=111111)](https://central.sonatype.com/artifact/com.pdfluent/pdfluent)
-[![Licence](https://img.shields.io/badge/licence-AGPL--3.0--only%20OR%20Commercial-111111)](LICENSE)
+[![Licence](https://img.shields.io/badge/licence-MIT-111111)](LICENSE)
 [![Discussions](https://img.shields.io/badge/discussions-ask%20a%20question-111111?logo=github)](https://github.com/pdfluent/pdfluent-sdk/discussions)
 [![Public pull request](https://img.shields.io/github/actions/workflow/status/pdfluent/pdfluent-sdk/public-pull-request.yml?branch=main&label=checks&color=111111)](https://github.com/pdfluent/pdfluent-sdk/actions/workflows/public-pull-request.yml)
 
@@ -29,7 +29,7 @@ pip install pdfluent                # Python and the pdfluent command
 npm install @pdfluent/node          # Node.js
 ```
 
-<p align="center"><a href="#install">.NET, Java, C and the browser</a> · <a href="QUICKSTART.md">Quickstart</a> · <a href="https://pdfluent.com/docs/">Documentation</a> · <a href="https://pdfluent.com/cookbook/">Cookbook</a> · <a href="https://pdfluent.com/sdk/pricing">Commercial licence</a></p>
+<p align="center"><a href="#install">.NET, Java, C and the browser</a> · <a href="QUICKSTART.md">Quickstart</a> · <a href="https://pdfluent.com/docs/">Documentation</a> · <a href="https://pdfluent.com/cookbook/">Cookbook</a> · <a href="LICENSE">MIT licence</a></p>
 
 <table>
 <tr>
@@ -238,7 +238,9 @@ Extraction runs in one of two tiers:
 
 The table-structure model we ship is Microsoft's Table
 Transformer v1.1-all, unmodified, under its MIT licence. The layout and formula
-models are licensed under the same terms as the SDK. Benchmarks:
+models are PDFluent's own and MIT-licensed like the SDK; the layout models are
+fine-tuned from IBM's base model, so the MIT licence covers our modifications and
+the base portions stay under Apache-2.0. Benchmarks:
 <https://pdfluent.com/benchmarks/>.
 
 The Python wheel, the Node addon and the CLI archives ship with the model
@@ -294,8 +296,8 @@ are the ones we would most like a hand with.
 
 Sign off every commit (`git commit -s`) and read
 [CONTRIBUTING.md](CONTRIBUTING.md) before the first one: it says what the
-sign-off certifies, what it does not, and which contributions need a CLA that
-does not exist yet. A pull request here runs two checks and both must pass: no
+sign-off certifies, what it does not, and that contributions are received under the
+MIT licence and need no CLA. A pull request here runs two checks and both must pass: no
 commit publishes a personal address, and every commit written since the DCO
 landed carries a matching `Signed-off-by`.
 
@@ -324,47 +326,28 @@ it is invented, and no customer document or test corpus appears in either.
 
 ## Licence
 
-**AGPL-3.0 or a commercial licence**, at your option:
+**MIT**, copyright 2026 Innovation Trigger B.V. From release 1.6.0 the SDK, its
+bindings and its integrations are under the MIT licence:
 
 | file | what it is |
 |---|---|
-| [LICENSE](LICENSE) | the GNU Affero General Public License, version 3, the FSF's text, verbatim |
-| [LICENSE-COMMERCIAL](LICENSE-COMMERCIAL) | the PDFluent Commercial Licence |
+| [LICENSE](LICENSE) | the MIT licence |
 
-`SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-PDFluent-Commercial`
+`SPDX-License-Identifier: MIT`
 
-Choose either. You do not need permission to choose the first.
+Use it, change it and ship it, in open or closed products, as a service or in a
+binary. Keep the copyright notice and the licence text with your copies. There
+is no trial, no licence key and nothing to activate: the compiled SDK carries no
+tier check, reads no key and never switches into a limited mode. Every
+capability is present in every build.
 
-`LICENSE` holds nothing but the AGPL itself, and that is deliberate: a licence
-file with our explanation wrapped around it is not the AGPL, and neither a
-reader nor a licence scanner can tell how much of what they are reading is the
-FSF's. The explanation is here instead, where prose belongs, and
-`scripts/ci/license_boundary.py` fails the build if `LICENSE` moves by one byte
-from the text pinned at
-[`docs/licensing/agpl-text-provenance.md`](docs/licensing/agpl-text-provenance.md).
-
-### Which one you want
-
-The AGPL is the default. No key is required to receive it, nothing expires, and
-the rights it grants are not conditional on anything we do.
-
-It asks something in return: if you convey the software, or let users interact
-with a modified version over a network, you must offer those users the
-corresponding source under the same licence.
-
-If that is impossible for you (a closed surrounding product, a customer
-contract, a legal department that will not accept copyleft in a shipped
-binary), the commercial licence is the alternative. Under it you are not buying
-features. You are buying the right not to publish your own source. It is what
-[pdfluent.com/sdk/pricing](https://pdfluent.com/sdk/pricing) sells, yearly and
-self-service, in four options: Commercial (per organisation), OEM Startup and
-OEM (per product), and Priority support (an add-on). Enquiries go to
-<hello@pdfluent.com>.
-
-**There is no trial, no licence key and nothing to activate.** The compiled SDK
-carries no tier check, reads no key and never switches into a limited mode.
-Nothing expires. Every capability is present in every build, and nothing in the output
-marks whether a licence was bought.
+Releases up to and including 1.5.x stay under the terms they were published
+with, the AGPL-3.0 or the PDFluent Commercial Licence at your option. The hosted
+service code in this repository (`crates/api-core`, `crates/pdfluent-ops`,
+`crates/xfa-pdfrest-compare`, `infra/hosted`, `services/`) is not part of the SDK
+and keeps that dual licence: [LICENSE-AGPL](LICENSE-AGPL) holds the FSF's text,
+verbatim and pinned by hash, and [LICENSE-COMMERCIAL](LICENSE-COMMERCIAL) the
+commercial one. [docs/licensing.md](docs/licensing.md) says which is which.
 
 ### Not everything here is ours to license
 
@@ -379,7 +362,9 @@ relicense and need no licence from PDFluent.
 | [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) | attribution for everything we ship |
 
 `scripts/ci/license_boundary.py` fails the build if a crate stops agreeing with
-the side of that boundary it is recorded on.
+the side of that boundary it is recorded on, and if `LICENSE-AGPL` moves by one
+byte from the text pinned at
+[`docs/licensing/agpl-text-provenance.md`](docs/licensing/agpl-text-provenance.md).
 
 The rendering path is built on [`hayro`](https://github.com/pdfluent/hayro),
 Laurenz Stampfl's PDF interpreter, written in Rust, mirrored under the PDFluent
@@ -388,8 +373,8 @@ org, unmodified license terms as recorded in NOTICE above.
 **Is the SDK covered by the free PDFluent editor licence?** No. The PDFluent
 desktop editor is free to use, including at work, but that licence covers the
 application itself. Embedding, linking, or calling this SDK (or any of its
-crates or language bindings) from your own software is covered by the two
-licences above.
+crates or language bindings) from your own software is covered by the MIT
+licence above.
 
 ### History
 
@@ -399,9 +384,10 @@ PDFluent Commercial License v1.0 of 2 May 2026. It is withdrawn and kept, unalte
 because versions published under it are still out there and a licensee is
 entitled to read the terms they agreed to.
 
-From 1 September 2026 `LICENSE` carried the two-licence explanation above and
-the AGPL text sat beside it in `LICENSE-AGPL`. Since 7 September 2026 there is
-one AGPL text, in `LICENSE`, and this section is the explanation.
+From 1 September 2026 `LICENSE` carried a two-licence explanation and the AGPL
+text sat beside it in `LICENSE-AGPL`. From 7 September 2026 to 1.5.x `LICENSE`
+held the AGPL text alone. Since 1.6.0 `LICENSE` is the MIT text and the AGPL text
+is `LICENSE-AGPL` again, for the hosted code only.
 
 ---
 

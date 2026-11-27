@@ -9,6 +9,32 @@ Java bindings for the PDFluent PDF engine via JNI.
 - Java 11+
 - The native library (`libpdf_java.dylib` / `libpdf_java.so` / `pdf_java.dll`)
 
+## Native libraries as classifier jars
+
+The Maven Central build keeps the main jar small: it holds the classes, and the
+native libraries of each platform sit in a jar of their own, picked with a
+classifier. Add the main artifact and the natives for every platform you run on:
+
+```xml
+<dependency>
+  <groupId>com.pdfluent</groupId>
+  <artifactId>pdfluent</artifactId>
+  <version>VERSION</version>
+</dependency>
+<dependency>
+  <groupId>com.pdfluent</groupId>
+  <artifactId>pdfluent</artifactId>
+  <version>VERSION</version>
+  <classifier>natives-linux-x64</classifier>
+  <scope>runtime</scope>
+</dependency>
+```
+
+Classifiers: `natives-linux-x64`, `natives-linux-arm64`, `natives-linux-x64-musl`,
+`natives-linux-arm64-musl`, `natives-osx-x64`, `natives-osx-arm64`, `natives-win-x64`.
+The loader finds the libraries on the classpath; no code changes. The repository
+at `https://maven.pdfluent.com` serves the same set.
+
 ## Building the Native Library
 
 ```bash
@@ -125,17 +151,21 @@ fields throw `PdfluentException`.
 
 ## Licence
 
-AGPL-3.0 or a commercial licence, at your option. The AGPL is the default and
-the complete product: there is no licence key, no activation call and no tier,
-and every feature works in every build. If you cannot accept the copyleft
-obligation, the commercial licence is sold yearly and self-service at
-[pdfluent.com/sdk/pricing](https://pdfluent.com/sdk/pricing), in four options: Commercial (per
-organisation), OEM Startup and OEM (per product), and Priority support (an
-add-on). The two texts are `LICENSE` and `LICENSE-COMMERCIAL` in this package.
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Innovation Trigger B.V.
 
 ## Links
 
 - **Documentation:** <https://pdfluent.com/docs>
 - **Pricing:** <https://pdfluent.com/sdk/pricing>
 - **PDFluent editor** (source-available): <https://github.com/pdfluent/pdfluent>. The free desktop app this SDK powers.
-- Built by [Innovation Trigger BV](https://pdfluent.com)
+- Built by [Innovation Trigger B.V.](https://pdfluent.com)
+
+## Scope of the PyMuPDF-compatible API
+
+The Python binding carries the whole PyMuPDF-compatible surface. This package carries only part of it in 1.3.0: a member that
+exists in Python may be missing here. Look a member up in the [compat reference](https://github.com/pdfluent/pdfluent-sdk/blob/main/docs/compat/reference/README.md)
+and in this package's own API before you rely on it. The package does not replace PyMuPDF.
+
+## Trademarks
+
+PyMuPDF and MuPDF are trademarks of Artifex Software, Inc. PDFluent is an independent product of Innovation Trigger B.V. and is not affiliated with or endorsed by Artifex.
