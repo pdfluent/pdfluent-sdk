@@ -57,15 +57,13 @@ text is still extractable or `validate_pdfa()` disagrees.</sup>
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pdfluent/pdfluent-sdk/main/docs/odl-overall-dark.svg">
-    <img src="https://raw.githubusercontent.com/pdfluent/pdfluent-sdk/main/docs/odl-overall-light.svg" alt="opendataloader-bench overall score: PDFluent 1.6.0 auto 0.9289, opendataloader hybrid 0.907, PDFluent 1.6.0 fast 0.8869, nutrient 0.885, docling 0.882, marker 0.861, and eight more engines as published on the leaderboard" width="760"/>
+    <img src="https://raw.githubusercontent.com/pdfluent/pdfluent-sdk/main/docs/odl-overall-light.svg" alt="opendataloader-bench overall score: PDFluent 1.6.0 auto 0.9288, opendataloader hybrid 0.907, nutrient 0.885, docling 0.882, marker 0.861, unstructured hi_res 0.841, and seven more engines as published on the leaderboard" width="760"/>
   </picture>
 </p>
 
-PDFluent 1.6.0 `quality="auto"` scores 0.9289 overall on opendataloader-bench (all 200 documents, one run, measured 13 December 2026)* (claim A85).
+PDFluent 1.6.0 `quality="auto"` scores 0.9288 overall on opendataloader-bench (all 200 documents, one run, measured 27 November 2026)* (claim A84).
 
-<sub>*`keep_furniture=True`, measured with the benchmark's own harness and evaluator (commit 7af1d8f) on the 1.6.0 PyPI wheel with the layout, table and formula models installed, on a Linux laptop (WSL2, AMD Ryzen 7 8745HS). The four scores are 0.9465 on reading order, 0.9129 on table structure and 0.8789 on heading hierarchy. One run, no confidence interval. The run keeps page headers and footers because the benchmark counts them as content. 1.5.0 scored 0.9288 on an Apple M1 Pro (claim A79); table scores differ between platforms, so this is no measured change. The other engines in the chart are the scores published on the benchmark's leaderboard, read 3 November 2026, not re-run by us (claim A65).</sub>
-
-In its fast tier PDFluent 1.6.0 scores 0.8869 overall on the same benchmark and setup (claim A86).
+<sub>*The scores are measured on the benchmark's own 200 documents, with its own harness and evaluator (commit 7af1d8f), on a macOS arm64 wheel built from a clean checkout of the 1.6.0 release code, with `keep_furniture=True` and the layout, table and formula models installed (Apple M1 Pro). The four scores are 0.9463 on reading order, 0.9140 on table structure and 0.8789 on heading hierarchy. One run, no confidence interval. The row keeps page headers and footers because the benchmark's ground truth counts them as content. The table structure score depends on the platform, so the comparison is Mac against Mac (claim A84). The other engines in the chart are the scores published on the benchmark's leaderboard, read 3 November 2026, not re-run by us (claim A65).</sub>
 
 [Full tables, all four measures and how to reproduce](https://pdfluent.com/benchmarks/opendataloader-bench)
 
