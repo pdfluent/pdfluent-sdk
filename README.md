@@ -56,18 +56,16 @@ text is still extractable or `validate_pdfa()` disagrees.</sup>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pdfluent/.github/main/profile/assets/odl-overall-dark.svg">
-    <img src="https://raw.githubusercontent.com/pdfluent/.github/main/profile/assets/odl-overall-light.svg" alt="opendataloader-bench overall score: PDFluent 1.3.0 auto 0.9168, opendataloader hybrid 0.907, nutrient 0.885, docling 0.882, marker 0.861, PDFluent 1.3.0 fast 0.8577" width="760"/>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pdfluent/pdfluent-sdk/main/docs/odl-overall-dark.svg">
+    <img src="https://raw.githubusercontent.com/pdfluent/pdfluent-sdk/main/docs/odl-overall-light.svg" alt="opendataloader-bench overall score: PDFluent 1.6.0 auto 0.9289, opendataloader hybrid 0.907, PDFluent 1.6.0 fast 0.8869, nutrient 0.885, docling 0.882, marker 0.861, and eight more engines as published on the leaderboard" width="760"/>
   </picture>
 </p>
 
-PDFluent 1.3.0 ranks above every engine on the published opendataloader-bench leaderboard (as of 3 November 2026)* (claim A70).
+PDFluent 1.6.0 `quality="auto"` scores 0.9289 overall on opendataloader-bench (all 200 documents, one run, measured 13 December 2026)* (claim A85).
 
-<sub>*Overall score 0.9168 (quality="auto", keep_furniture=True, Linux) against the engines listed in the benchmark README on 3 November 2026; submitted as pull request #37. Other engines have submissions open that are not yet on the leaderboard.</sub>
+<sub>*`keep_furniture=True`, measured with the benchmark's own harness and evaluator (commit 7af1d8f) on the 1.6.0 PyPI wheel with the layout, table and formula models installed, on a Linux laptop (WSL2, AMD Ryzen 7 8745HS). The four scores are 0.9465 on reading order, 0.9129 on table structure and 0.8789 on heading hierarchy. One run, no confidence interval. The benchmark was one of our development targets. The run keeps page headers and footers because the benchmark counts them as content. 1.5.0 scored 0.9288 on an Apple M1 Pro (claim A79); table scores differ between platforms, so this is no measured change. The other engines in the chart are the scores published on the benchmark's leaderboard, read 3 November 2026, not re-run by us (claim A65).</sub>
 
-PDFluent 1.4.0 `quality="auto"` scores 0.9282 overall on opendataloader-bench, against 0.9154 for 1.3.0 in the same setup on the same machine (Apple M1 Pro, macOS)* (claim A77, claim A66).
-
-<sub>*All 200 documents, `keep_furniture=True`, measured with the benchmark's own harness and evaluator on the 1.4.0 macOS release wheel with the layout, table and formula models installed. The benchmark was one of our development targets. One run each, no confidence interval. Both runs keep page headers and footers because the benchmark counts them as content. Table scores differ between platforms, so compare Mac with Mac. Measured 11 November 2026 (claim A77).</sub>
+In its fast tier PDFluent 1.6.0 scores 0.8869 overall on the same benchmark and setup (claim A86).
 
 [Full tables, all four measures and how to reproduce](https://pdfluent.com/benchmarks/opendataloader-bench)
 
@@ -113,7 +111,7 @@ npm install @pdfluent/sdk-wasm      # Browser (WebAssembly)
 dotnet add package PDFluent         # .NET
 ```
 
-Java 1.4.0 is served from the PDFluent Maven repository at
+Java 1.6.0 is served from the PDFluent Maven repository at
 <https://maven.pdfluent.com>, so add it next to the dependency. Maven Central
 carries 1.0.0; later releases are not there yet.
 
@@ -130,7 +128,7 @@ carries 1.0.0; later releases are not there yet.
   <dependency>
     <groupId>com.pdfluent</groupId>
     <artifactId>pdfluent</artifactId>
-    <version>1.4.0</version>
+    <version>1.6.0</version>
   </dependency>
 </dependencies>
 ```
@@ -143,7 +141,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.pdfluent:pdfluent:1.4.0")
+    implementation("com.pdfluent:pdfluent:1.6.0")
 }
 ```
 
@@ -181,8 +179,9 @@ appearance.
 ## How it compares
 
 Every figure in this README carries a claim ID. The figures, their method and
-their limits are in the [1.4.0 release
-notes](https://github.com/pdfluent/pdfluent-sdk/releases/tag/v1.4.0).
+their limits are on the [benchmarks page](https://pdfluent.com/benchmarks/)
+and in the [1.6.0 release
+notes](https://github.com/pdfluent/pdfluent-sdk/releases/tag/v1.6.0).
 
 ## What is in here
 
