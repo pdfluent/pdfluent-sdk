@@ -1,0 +1,4067 @@
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Partition a PDF into elements"
+    },
+    "description": "Split a PDF into canonical elements (titles, paragraphs, lists, tables, figures) with stable ids. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/partition`.",
+          "properties": {
+            "keep_furniture": {
+              "default": false,
+              "description": "Keep running headers and footers as elements. Default false.",
+              "type": "boolean"
+            },
+            "max_figures_per_page": {
+              "default": null,
+              "description": "`max` only: most figures and tables described per page, 1 to 6. Default 2; each one above\ntwo costs 1 more credit.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages to partition. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "Extraction quality tier. Default `fast`. `max` also describes every figure and table with\na model (up to two per page included in the price), in `description` on each element.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine.",
+                  "type": "string"
+                },
+                {
+                  "const": "max",
+                  "description": "The best reading the engine gives, plus a short model description of every figure and\ntable (up to two per page are included in the price). Part of the trial. With your own\nmodel key (`x-byok-model-key`) only the processing credits are charged: 8 a page, no Max\nuplift and no extra-figure charge.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "partition",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Partition a PDF into elements"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Read a PDF as markdown"
+    },
+    "description": "Convert a PDF to markdown in reading order. Output: markdown. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/markdown`.",
+          "properties": {
+            "keep_furniture": {
+              "default": false,
+              "description": "Write running headers and footers into the markdown. Default false.",
+              "type": "boolean"
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "Extraction quality tier. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "balanced",
+                  "description": "The layout-model tier. Answers `quality_unavailable` (501) on a deployment without the\nlayout model.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "The best reading the deployment gives: the layout and table models and OCR of scanned\npages. Answers `quality_unavailable` (501) when any of them is missing; it never reads\n`fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_markdown",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Read a PDF as markdown"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Read a PDF as plain text"
+    },
+    "description": "Extract the plain text of a PDF, pages separated by a form feed. Output: text. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/text`.",
+          "properties": {
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_text",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Read a PDF as plain text"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Extract tables from a PDF"
+    },
+    "description": "Extract the tables of a PDF with their rows. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/tables`.",
+          "properties": {
+            "max_figures_per_page": {
+              "default": null,
+              "description": "`max` only: most tables described per page, 1 to 6. Default 2; each one above two costs 1\nmore credit.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "Extraction quality tier. Default `fast`. `max` also describes every table with a model\n(up to two per page included in the price), in `description` on each table.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine.",
+                  "type": "string"
+                },
+                {
+                  "const": "max",
+                  "description": "The best reading the engine gives, plus a short model description of every figure and\ntable (up to two per page are included in the price). Part of the trial. With your own\nmodel key (`x-byok-model-key`) only the processing credits are charged: 8 a page, no Max\nuplift and no extra-figure charge.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_tables",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Extract tables from a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Get PDF information"
+    },
+    "description": "Read page count, PDF version, XFA presence and metadata. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/info`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "info",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Get PDF information"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Merge PDFs"
+    },
+    "description": "Merge PDFs in the given order. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "minItems": 2,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/merge`.",
+          "properties": {
+            "bookmarks": {
+              "description": "What to do with bookmarks. Default `concat`.",
+              "oneOf": [
+                {
+                  "const": "concat",
+                  "description": "One top-level entry per input. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "flatten",
+                  "description": "All bookmarks in one flat list.",
+                  "type": "string"
+                },
+                {
+                  "const": "discard",
+                  "description": "No bookmarks.",
+                  "type": "string"
+                }
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password shared by every encrypted input.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_merge",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Merge PDFs"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Split a PDF"
+    },
+    "description": "Split a PDF into one file per page or per page range, returned as a zip. Output: zip. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/split`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ranges": {
+              "default": null,
+              "description": "One-based page ranges, one output file each, for example `1-3,5,7-9`.\nDefault: one file per page.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_split",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Split a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Compress a PDF"
+    },
+    "description": "Make a PDF smaller: subset fonts, compress and deduplicate streams, drop unused objects. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/compress`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "preset": {
+              "description": "Compression preset. Default `strict`.",
+              "oneOf": [
+                {
+                  "const": "strict",
+                  "description": "Every lossless pass. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "lossy",
+                  "description": "Every pass the strict preset has, plus lossy ones as the SDK adds them.",
+                  "type": "string"
+                },
+                {
+                  "const": "archival",
+                  "description": "Only passes that keep every object a later incremental update could use.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_compress",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Compress a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Chunk a PDF for retrieval"
+    },
+    "description": "Split a PDF into structure-aware chunks for retrieval, with stable ids. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/chunks`.",
+          "properties": {
+            "chunking_strategy": {
+              "description": "How chunks are formed. Default `structure`.",
+              "oneOf": [
+                {
+                  "const": "structure",
+                  "description": "The engine's structure-aware chunker: headings, lists and tables drive the splits. The\ndefault, and what this operation did before the strategies below existed.",
+                  "type": "string"
+                },
+                {
+                  "const": "basic",
+                  "description": "Pack elements in reading order up to the budget. Tables stand alone.",
+                  "type": "string"
+                },
+                {
+                  "const": "by_title",
+                  "description": "A new chunk starts at every title; small sections can be combined.",
+                  "type": "string"
+                },
+                {
+                  "const": "by_page",
+                  "description": "A new chunk starts at every page.",
+                  "type": "string"
+                }
+              ]
+            },
+            "combine_text_under_n_chars": {
+              "default": 0,
+              "description": "`by_title` and `by_page`: merge sections shorter than this with the next one, within\n`max_characters`. Default 0 (off).",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max_characters": {
+              "default": 1500,
+              "description": "Most Unicode characters in a chunk. Default 1500.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "multipage_sections": {
+              "default": true,
+              "description": "`by_title`: let a section run across a page boundary. Default true.",
+              "type": "boolean"
+            },
+            "new_after_n_chars": {
+              "default": null,
+              "description": "Close a chunk once it has this many characters (`basic`, `by_title`, `by_page`).\nDefault: `max_characters`.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "overlap": {
+              "default": 100,
+              "description": "Characters shared between neighbouring chunks of one split element. Default 100.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "Extraction quality tier. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine; it never reads `fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_chunks",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Chunk a PDF for retrieval"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Embed PDF chunks"
+    },
+    "description": "Split a PDF into chunks and embed each one (EU region by default; your own provider key is passed through), for retrieval. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/embeddings`.",
+          "properties": {
+            "chunking_strategy": {
+              "description": "How chunks are formed. Default `structure`.",
+              "oneOf": [
+                {
+                  "const": "structure",
+                  "description": "The engine's structure-aware chunker: headings, lists and tables drive the splits. The\ndefault, and what this operation did before the strategies below existed.",
+                  "type": "string"
+                },
+                {
+                  "const": "basic",
+                  "description": "Pack elements in reading order up to the budget. Tables stand alone.",
+                  "type": "string"
+                },
+                {
+                  "const": "by_title",
+                  "description": "A new chunk starts at every title; small sections can be combined.",
+                  "type": "string"
+                },
+                {
+                  "const": "by_page",
+                  "description": "A new chunk starts at every page.",
+                  "type": "string"
+                }
+              ]
+            },
+            "combine_text_under_n_chars": {
+              "default": 0,
+              "description": "Merge sections shorter than this with the next one.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max_characters": {
+              "default": 1000,
+              "description": "Most Unicode characters in a chunk. Default 1000.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "model": {
+              "default": null,
+              "description": "The model. In `eu` the models of the deployment's EU provider (the default is the first one:\n`mistral-embed` on OpenRouter's EU endpoint, `gemini-embedding-001` on Vertex AI). In\n`global`: an id of OpenRouter's embeddings catalogue, for example `baai/bge-m3`; an unknown\nid is refused. With your own provider key (BYOK) the model is required and is passed on as\ngiven. The answer always names the model id used.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "multipage_sections": {
+              "default": true,
+              "description": "`by_title`: let a section run across a page boundary. Default true.",
+              "type": "boolean"
+            },
+            "new_after_n_chars": {
+              "default": null,
+              "description": "Close a chunk once it has this many characters.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "overlap": {
+              "default": 100,
+              "description": "Characters shared between neighbouring pieces of one split element. Default 100.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "Extraction quality tier. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine; it never reads `fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            },
+            "region": {
+              "description": "Where the embedding runs. Default `eu`.",
+              "oneOf": [
+                {
+                  "const": "eu",
+                  "description": "The EU region. Served from OpenRouter's EU endpoint (`mistral-embed` by default,\n`gemini-embedding-2` and `codestral-embed`) or, when the deployment is set up for it, from\nVertex AI in `europe-west4` (`gemini-embedding-001`). The answer names the model used. The\ndefault.",
+                  "type": "string"
+                },
+                {
+                  "const": "global",
+                  "description": "An explicit opt-in to OpenRouter's whole embeddings catalogue, by OpenRouter model id. The\ndata leaves the EU; the answer says so in `data_left_eu` and in a header.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_embeddings",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Embed PDF chunks"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Extract structured data from a PDF"
+    },
+    "description": "Fill a JSON Schema you supply from a PDF with a language model, validated against the schema. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/schema`.",
+          "properties": {
+            "instructions": {
+              "default": null,
+              "description": "Extra guidance for the model, such as a date format or a currency. At most 2000 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "default": null,
+              "description": "The model id. Only with your own model key (`x-byok-model-key`); our route runs\n`gemini-3.1-flash-lite` and refuses any other id.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "How the text is read before the model sees it. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine; it never reads `fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            },
+            "schema": {
+              "description": "The JSON Schema to fill: an object schema, at most 64 KB. The answer is validated against\nit; a field the document does not state is left out rather than invented."
+            }
+          },
+          "required": [
+            "schema"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_schema",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Extract structured data from a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Classify a PDF"
+    },
+    "description": "Classify a PDF, or each page, against labels you define, with a confidence and a reason for each label. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/ai/classify`.",
+          "properties": {
+            "allow_none": {
+              "default": true,
+              "description": "Allow an empty answer when no label fits. Default true; with false the model must pick the\nclosest label.",
+              "type": "boolean"
+            },
+            "instructions": {
+              "default": null,
+              "description": "Extra guidance for the model. At most 2000 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "labels": {
+              "description": "The labels: 1 to 50 names, or objects with a `name` and a `description`. Names compare\nwithout case and must be unique.",
+              "items": {
+                "anyOf": [
+                  {
+                    "description": "A label name.",
+                    "type": "string"
+                  },
+                  {
+                    "description": "A label with a description.",
+                    "properties": {
+                      "description": {
+                        "default": null,
+                        "description": "What the label means, at most 300 characters.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "name": {
+                        "description": "The name the answer uses, at most 60 characters.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "description": "One label: a name, or a name with a description. The description is what separates two labels\nthat read alike, and is worth writing."
+              },
+              "type": "array"
+            },
+            "max_tokens": {
+              "default": null,
+              "description": "Lower the cap on model tokens for this call, 1000 or more. The operation's own cap is the\nceiling.",
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "min_confidence": {
+              "default": null,
+              "description": "Drop labels below this confidence, 0 to 1. Default 0. The confidence is what the model\nstates, not a calibrated probability.",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "model": {
+              "default": null,
+              "description": "The model id. Only with your own model key (`x-byok-model-key`); our route runs\n`gemini-3.1-flash-lite` and refuses any other id.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "multi_label": {
+              "default": false,
+              "description": "Allow several labels per document or page. Default false: at most one.",
+              "type": "boolean"
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "How the text is read before the model sees it. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine; it never reads `fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            },
+            "scope": {
+              "description": "`document` (default) or `pages`.",
+              "oneOf": [
+                {
+                  "const": "document",
+                  "description": "The document as a whole, from an excerpt of every page. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "pages",
+                  "description": "Each page on its own.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "labels"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "ai_classify",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Classify a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Ask a question about a PDF"
+    },
+    "description": "Ask a question about a PDF; the answer cites the pages and elements it rests on, or says the document does not answer it. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/ai/query`.",
+          "properties": {
+            "instructions": {
+              "default": null,
+              "description": "Extra guidance for the model. At most 2000 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "language": {
+              "default": null,
+              "description": "Answer in this language, for example `Dutch`. At most 40 characters. The question's\nlanguage by default.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_tokens": {
+              "default": null,
+              "description": "Lower the cap on model tokens for this call, 1000 or more. The operation's own cap is the\nceiling.",
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "model": {
+              "default": null,
+              "description": "The model id. Only with your own model key (`x-byok-model-key`); our route runs\n`gemini-3.1-flash-lite` and refuses any other id.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "How the text is read before the model sees it. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine; it never reads `fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            },
+            "question": {
+              "description": "The question, 1 to 2000 characters.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "ai_query",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Ask a question about a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Summarize a PDF"
+    },
+    "description": "Summarize a PDF at a length and in a style you choose, each sentence citing the pages and elements it rests on. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/ai/summarize`.",
+          "properties": {
+            "focus": {
+              "default": null,
+              "description": "What to emphasise, for example `the payment terms`. At most 500 characters. The whole\ndocument by default.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "instructions": {
+              "default": null,
+              "description": "Extra guidance for the model. At most 2000 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "language": {
+              "default": null,
+              "description": "Write the summary in this language. At most 40 characters. The document's language by\ndefault.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "length": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "description": "A named length: `short` (about 60 words), `medium` (180) or `long` (450).",
+                      "oneOf": [
+                        {
+                          "const": "short",
+                          "description": "About 60 words.",
+                          "type": "string"
+                        },
+                        {
+                          "const": "medium",
+                          "description": "About 180 words.",
+                          "type": "string"
+                        },
+                        {
+                          "const": "long",
+                          "description": "About 450 words.",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "description": "About this many words, 20 to 2000.",
+                      "format": "uint32",
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "description": "How long the summary should be: `short`, `medium` or `long`, or a number of words."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`short`, `medium` (default), `long`, or a number of words from 20 to 2000. A target the\nmodel aims at, not a cut: the answer reports its `word_count`."
+            },
+            "max_tokens": {
+              "default": null,
+              "description": "Lower the cap on model tokens for this call, 1000 or more. The operation's own cap is the\nceiling.",
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "model": {
+              "default": null,
+              "description": "The model id. Only with your own model key (`x-byok-model-key`); our route runs\n`gemini-3.1-flash-lite` and refuses any other id.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality": {
+              "description": "How the text is read before the model sees it. Default `fast`.",
+              "oneOf": [
+                {
+                  "const": "fast",
+                  "description": "Geometric extraction, no model, no OCR. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "description": "`fast` plus OCR of scanned pages. Answers `quality_unavailable` (501) on a deployment\nwithout an OCR engine; it never reads `fast` in its place.",
+                  "type": "string"
+                }
+              ]
+            },
+            "style": {
+              "description": "`paragraph` (default), `bullets` or `executive`.",
+              "oneOf": [
+                {
+                  "const": "paragraph",
+                  "description": "Flowing prose. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "bullets",
+                  "description": "One bullet per point.",
+                  "type": "string"
+                },
+                {
+                  "const": "executive",
+                  "description": "A one-sentence takeaway, then bullets.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "ai_summarize",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Summarize a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Partition a PDF, Unstructured format"
+    },
+    "description": "Partition a PDF into elements in the response shape of the Unstructured general endpoint. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "description": "Options. They are the form fields of the Unstructured request, so this struct tolerates fields\nit does not know: a client written for that API keeps working.",
+          "properties": {
+            "chunking_strategy": {
+              "default": null,
+              "description": "`basic`, `by_title` or `by_page`. Without it the elements are returned unchunked.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "combine_text_under_n_chars": {
+              "default": null,
+              "description": "Merge sections shorter than this with the next one. Default 0.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "coordinates": {
+              "default": null,
+              "description": "Add `metadata.coordinates`. Default false.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "filename": {
+              "default": null,
+              "description": "Name of the uploaded file, put in `metadata.filename`. The service fills it from the\nupload; a client may also send it.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "include_orig_elements": {
+              "default": null,
+              "description": "Accepted and ignored: original elements are not attached to chunks.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "include_page_breaks": {
+              "default": null,
+              "description": "Add a `PageBreak` element between pages. Default false.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "languages": {
+              "default": null,
+              "description": "Accepted; elements carry the language the engine detected.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "max_characters": {
+              "default": null,
+              "description": "Hard chunk budget in characters. Default 500.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "multipage_sections": {
+              "default": null,
+              "description": "Let `by_title` sections run across pages. Default true.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "new_after_n_chars": {
+              "default": null,
+              "description": "Soft chunk budget in characters. Default: `max_characters`.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "output_format": {
+              "default": null,
+              "description": "`application/json` (default). `text/csv` is refused.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overlap": {
+              "default": null,
+              "description": "Characters shared between pieces of one long element. Default 0.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pdf_infer_table_structure": {
+              "default": null,
+              "description": "Keep `metadata.text_as_html` on tables. Default true.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "starting_page_number": {
+              "default": null,
+              "description": "Number of the first page in `metadata.page_number`. Default 1.",
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "strategy": {
+              "default": null,
+              "description": "`auto` (default), `fast`, `hi_res`. `ocr_only` and `vlm` are refused.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "compat_unstructured_general",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Partition a PDF, Unstructured format"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Extract images from a PDF"
+    },
+    "description": "Extract the images of a PDF as a zip with a manifest. Output: zip. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/extract/images`.",
+          "properties": {
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "extract_images",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Extract images from a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Search a PDF"
+    },
+    "description": "Find a text in a PDF, with page and position of each match. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/search`.",
+          "properties": {
+            "case_insensitive": {
+              "default": false,
+              "description": "Ignore case. Default false.",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 1000,
+              "description": "Most matches returned. Default 1000, at most 10000.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "query": {
+              "description": "The text to find, or a regular expression when `regex` is true.",
+              "type": "string"
+            },
+            "regex": {
+              "default": false,
+              "description": "Treat `query` as a regular expression. Default false.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "search",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Search a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Verify PDF signatures"
+    },
+    "description": "Verify the digital signatures of a PDF. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/signatures/verify`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "signatures_verify",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Verify PDF signatures"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Edit PDF pages"
+    },
+    "description": "Rotate, delete, reorder or extract pages. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/pages`.",
+          "properties": {
+            "action": {
+              "description": "What to do.",
+              "oneOf": [
+                {
+                  "const": "rotate",
+                  "description": "Rotate the listed pages clockwise by `degrees`.",
+                  "type": "string"
+                },
+                {
+                  "const": "delete",
+                  "description": "Remove the listed pages.",
+                  "type": "string"
+                },
+                {
+                  "const": "extract",
+                  "description": "Return only the listed pages, in the order given.",
+                  "type": "string"
+                },
+                {
+                  "const": "reorder",
+                  "description": "Put every page in the order given. The list must name each page exactly once.",
+                  "type": "string"
+                }
+              ]
+            },
+            "degrees": {
+              "default": null,
+              "description": "For `rotate`: 90, 180 or 270 degrees clockwise. Default 90.",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "pages": {
+              "description": "One-based page numbers.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "pages"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_pages",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Edit PDF pages"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Encrypt a PDF"
+    },
+    "description": "Encrypt a PDF with passwords and permissions. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/encrypt`.",
+          "properties": {
+            "cipher": {
+              "description": "Cipher. Default `aes256`.",
+              "oneOf": [
+                {
+                  "const": "aes256",
+                  "description": "AES-256. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "aes128",
+                  "description": "AES-128.",
+                  "type": "string"
+                }
+              ]
+            },
+            "owner_password": {
+              "default": null,
+              "description": "Password that lifts the permissions. Defaults to the user password.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted input.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "permissions": {
+              "additionalProperties": false,
+              "description": "Permissions for the user password.",
+              "properties": {
+                "annotate": {
+                  "description": "Add or change annotations.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "assemble": {
+                  "description": "Insert, delete and rotate pages.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "copy": {
+                  "description": "Copy text and images.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "extract_accessibility": {
+                  "description": "Extract text for accessibility.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "fill_forms": {
+                  "description": "Fill form fields.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "modify": {
+                  "description": "Change the document.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "print": {
+                  "description": "Print.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "print_high_quality": {
+                  "description": "Print at full quality.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "user_password": {
+              "default": null,
+              "description": "Password to open the document. Optional when an owner password is given.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_encrypt",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Encrypt a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Decrypt a PDF"
+    },
+    "description": "Remove the encryption of a PDF. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/decrypt`.",
+          "properties": {
+            "password": {
+              "description": "The document's password.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "password"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_decrypt",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Decrypt a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Add a text watermark"
+    },
+    "description": "Stamp a text watermark on every page. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/watermark`.",
+          "properties": {
+            "background": {
+              "default": false,
+              "description": "Draw behind the page content instead of over it. Default false.",
+              "type": "boolean"
+            },
+            "color": {
+              "default": null,
+              "description": "Colour as red, green, blue from 0 to 1. Default grey.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "font_size": {
+              "default": 48.0,
+              "description": "Font size in points. Default 48.",
+              "format": "float",
+              "type": "number"
+            },
+            "opacity": {
+              "default": 0.30000001192092896,
+              "description": "Opacity from 0 to 1. Default 0.3.",
+              "format": "float",
+              "type": "number"
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rotation": {
+              "default": 45.0,
+              "description": "Rotation in degrees, counter-clockwise. Default 45.",
+              "format": "float",
+              "type": "number"
+            },
+            "text": {
+              "description": "The text, at most 200 characters.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_watermark",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Add a text watermark"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Redact a PDF"
+    },
+    "description": "Remove texts and areas from a PDF for good. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/redact`.",
+          "properties": {
+            "case_sensitive": {
+              "default": false,
+              "description": "Match case. Default false.",
+              "type": "boolean"
+            },
+            "pages": {
+              "default": null,
+              "description": "Limit the terms to these one-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "regex": {
+              "default": false,
+              "description": "Treat the terms as regular expressions. Default false.",
+              "type": "boolean"
+            },
+            "regions": {
+              "description": "Areas to remove.",
+              "items": {
+                "additionalProperties": false,
+                "description": "A rectangle to black out.",
+                "properties": {
+                  "page": {
+                    "description": "One-based page.",
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "rect": {
+                    "description": "`[x0, y0, x1, y1]` in PDF points, origin bottom left.",
+                    "items": {
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "page",
+                  "rect"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "terms": {
+              "default": [],
+              "description": "Texts to remove for good.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_redact",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Redact a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Replace text in a PDF"
+    },
+    "description": "Find and replace text, keeping fonts and layout. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/replace-text`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "replacements": {
+              "description": "Replacements, applied in order.",
+              "items": {
+                "additionalProperties": false,
+                "description": "One replacement.",
+                "properties": {
+                  "case_insensitive": {
+                    "default": false,
+                    "description": "Ignore case. Default false.",
+                    "type": "boolean"
+                  },
+                  "find": {
+                    "description": "The text to find.",
+                    "type": "string"
+                  },
+                  "regex": {
+                    "default": false,
+                    "description": "Treat `find` as a regular expression. Default false.",
+                    "type": "boolean"
+                  },
+                  "replace": {
+                    "description": "What to put in its place.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "find",
+                  "replace"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "replacements"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_replace_text",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Replace text in a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Flatten form fields and annotations"
+    },
+    "description": "Turn form fields and annotations into page content. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/flatten`.",
+          "properties": {
+            "annotations": {
+              "default": true,
+              "description": "Turn annotations into page content. Default true.",
+              "type": "boolean"
+            },
+            "forms": {
+              "default": true,
+              "description": "Turn form fields into page content. Default true.",
+              "type": "boolean"
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_flatten",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Flatten form fields and annotations"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Set PDF metadata"
+    },
+    "description": "Set title, author, subject and keywords. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/metadata`.",
+          "properties": {
+            "author": {
+              "default": null,
+              "description": "New author.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "keywords": {
+              "default": null,
+              "description": "New keywords.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subject": {
+              "default": null,
+              "description": "New subject.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "default": null,
+              "description": "New title.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_metadata",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Set PDF metadata"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "List PDF form fields"
+    },
+    "description": "List the form fields of a PDF with type and value. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/forms/fields`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "forms_fields",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "List PDF form fields"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Fill PDF form fields"
+    },
+    "description": "Fill form fields, optionally flattening the form. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/forms/fill`.",
+          "properties": {
+            "flatten": {
+              "default": false,
+              "description": "Flatten the form after filling. Default false.",
+              "type": "boolean"
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "values": {
+              "additionalProperties": true,
+              "description": "Field name to value. A string for text, radio and dropdown fields, true or false for check\nboxes, a list of strings for multi-select lists.",
+              "type": "object"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "forms_fill",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Fill PDF form fields"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Export PDF form data"
+    },
+    "description": "Export the form data as FDF, XFDF or XML. Output: data. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/forms/export`.",
+          "properties": {
+            "format": {
+              "description": "Output format. Default `xfdf`.",
+              "oneOf": [
+                {
+                  "const": "fdf",
+                  "description": "Forms Data Format.",
+                  "type": "string"
+                },
+                {
+                  "const": "xfdf",
+                  "description": "XML Forms Data Format. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "xml",
+                  "description": "Plain XML.",
+                  "type": "string"
+                }
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "forms_export",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Export PDF form data"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Import form data into a PDF"
+    },
+    "description": "Import FDF, XFDF or XML form data into a PDF; the first file is the PDF, the second the data. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/forms/import`.",
+          "properties": {
+            "format": {
+              "description": "Format of the data file. Default `xfdf`.",
+              "oneOf": [
+                {
+                  "const": "fdf",
+                  "description": "Forms Data Format.",
+                  "type": "string"
+                },
+                {
+                  "const": "xfdf",
+                  "description": "XML Forms Data Format. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "xml",
+                  "description": "Plain XML.",
+                  "type": "string"
+                }
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "forms_import",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Import form data into a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Flatten an XFA form"
+    },
+    "description": "Turn an XFA form into a static PDF. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/forms/xfa/flatten`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "forms_xfa_flatten",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Flatten an XFA form"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Render PDF pages as images"
+    },
+    "description": "Render pages to PNG or JPEG images, returned as a zip. Output: zip. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/to-images`.",
+          "properties": {
+            "dpi": {
+              "default": 150,
+              "description": "Resolution, 36 to 300. Default 150.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "format": {
+              "description": "Image format. Default `png`.",
+              "oneOf": [
+                {
+                  "const": "png",
+                  "description": "PNG. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "jpeg",
+                  "description": "JPEG.",
+                  "type": "string"
+                }
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: all pages.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_to_images",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Render PDF pages as images"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Convert a PDF to Excel"
+    },
+    "description": "Convert a PDF to an Excel workbook. Output: xlsx. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/to-xlsx` and `/v1/convert/to-pptx`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_to_xlsx",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert a PDF to Excel"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Convert a PDF to PowerPoint"
+    },
+    "description": "Convert a PDF to a PowerPoint presentation. Output: pptx. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/to-xlsx` and `/v1/convert/to-pptx`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_to_pptx",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert a PDF to PowerPoint"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Check a PDF against PDF/A"
+    },
+    "description": "Check a PDF against a PDF/A profile. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdfa/validate`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profile": {
+              "description": "Profile to check against. Default `a2b`.",
+              "oneOf": [
+                {
+                  "const": "a1b",
+                  "description": "PDF/A-1b.",
+                  "type": "string"
+                },
+                {
+                  "const": "a2b",
+                  "description": "PDF/A-2b. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "a3b",
+                  "description": "PDF/A-3b.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdfa_validate",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Check a PDF against PDF/A"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Convert a PDF toward PDF/A"
+    },
+    "description": "Convert a PDF toward PDF/A and report whether the result validates; not every document converts to a conforming file, so read x-pdfluent-compliant and x-pdfluent-violations from the response. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdfa/validate`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profile": {
+              "description": "Profile to check against. Default `a2b`.",
+              "oneOf": [
+                {
+                  "const": "a1b",
+                  "description": "PDF/A-1b.",
+                  "type": "string"
+                },
+                {
+                  "const": "a2b",
+                  "description": "PDF/A-2b. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "a3b",
+                  "description": "PDF/A-3b.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdfa_convert",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert a PDF toward PDF/A"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Check PDF accessibility (PDF/UA)"
+    },
+    "description": "Check a PDF against PDF/UA accessibility rules. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdfua/check`.",
+          "properties": {
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdfua_check",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Check PDF accessibility (PDF/UA)"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Embed a ZUGFeRD invoice"
+    },
+    "description": "Embed a ZUGFeRD / Factur-X invoice in a PDF. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/zugferd/create`.",
+          "properties": {
+            "invoice": {
+              "description": "The invoice: profile (`Minimum`, `BasicWL`, `Basic`, `EN16931`, `Extended`), invoice_number,\ntype_code, issue_date (YYYY-MM-DD), seller and buyer (name, address, tax_id), line_items,\ncurrency, the totals and the optional payment fields, as in the SDK's `ZugferdInvoice`."
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pdfa3": {
+              "default": true,
+              "description": "Convert the document to PDF/A-3b first, as the e-invoicing standards require. Default true.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "invoice"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "zugferd_create",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Embed a ZUGFeRD invoice"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Make a scanned PDF searchable"
+    },
+    "description": "Turn a scanned PDF into a searchable PDF: pages that are pictures get an invisible text layer from OCR, the picture stays as it was. Charged 3 credits a page; at most 10 pages a call, a larger document runs as a job; answers quality_unavailable when the deployment has no OCR. Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/ocr/searchable`.",
+          "properties": {
+            "dpi": {
+              "default": null,
+              "description": "Resolution the pages are rendered at for recognition, 72 to 600. Default 150; raise it for\nsmall print.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "language": {
+              "default": null,
+              "description": "Recognition language: a Tesseract code such as `eng`, `nld` or `deu`, several joined with\n`+` (`eng+nld`). Default `eng`. A language the deployment has no data for is refused by\nname, never read as another one.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mode": {
+              "description": "`auto` (default) reads only pages without text; `force` reads every selected page.",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "description": "Pages that are pictures without a text layer are read; pages that already carry text are\nleft as they are. The default.",
+                  "type": "string"
+                },
+                {
+                  "const": "force",
+                  "description": "Every selected page is read and its existing text layer is replaced.",
+                  "type": "string"
+                }
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages to read. Default: every page.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "ocr_searchable",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Make a scanned PDF searchable"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Read barcodes and QR codes"
+    },
+    "description": "Read the barcodes, QR codes and machine-readable zones (passport, ID card, visa) of a PDF, per page; pages that could not be rendered are listed as skipped and not charged. Output: json. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/barcodes/read`.",
+          "properties": {
+            "dpi": {
+              "default": null,
+              "description": "Resolution the pages are rendered at for decoding, 72 to 600. Default 200; raise it for\nsmall print.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "formats": {
+              "default": null,
+              "description": "Symbologies to look for, by name (`qr_code`, `ean13`, `code128`, `data_matrix`,\n`pdf417`, `upc_a`, and so on). Default: all of them.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "mrz": {
+              "default": null,
+              "description": "Also read the machine-readable zone of passports, ID cards and visas from the text layer of\nthe pages, with every check digit tested. Default true. A scan has no text layer: run\n`ocr.searchable` first.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages to read. Default: every page.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "barcodes_read",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Read barcodes and QR codes"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Read or set page boxes"
+    },
+    "description": "Read or set the media, crop, trim, bleed and art boxes of pages (points, origin at the top-left of the media box, y down); read answers JSON, set answers the PDF. Output: data. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/pdf/page-boxes`.",
+          "properties": {
+            "action": {
+              "description": "`read` answers with JSON, `set` answers with the changed PDF.",
+              "oneOf": [
+                {
+                  "const": "read",
+                  "description": "Answer with the boxes of the pages as JSON.",
+                  "type": "string"
+                },
+                {
+                  "const": "set",
+                  "description": "Set the given boxes on the pages and return the PDF.",
+                  "type": "string"
+                }
+              ]
+            },
+            "boxes": {
+              "additionalProperties": false,
+              "description": "For `set`: the boxes, in the coordinates described above.",
+              "properties": {
+                "art_box": {
+                  "default": null,
+                  "description": "The meaningful content.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "bleed_box": {
+                  "default": null,
+                  "description": "The extent with bleed for production.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "crop_box": {
+                  "default": null,
+                  "description": "What viewers show and print.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "media_box": {
+                  "default": null,
+                  "description": "The physical page size.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "trim_box": {
+                  "default": null,
+                  "description": "The finished page after trimming.",
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "pages": {
+              "default": null,
+              "description": "One-based pages. Default: every page.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "password": {
+              "default": null,
+              "description": "Password of an encrypted document.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_page_boxes",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Read or set page boxes"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Convert HTML to PDF"
+    },
+    "description": "Render an HTML document to a PDF with a headless browser (hosted integration). Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 0,
+          "minItems": 0,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/html`.",
+          "properties": {
+            "html": {
+              "description": "The HTML document. Up to 8 MB. Scripts run; the page can load public http and https\nresources, and nothing else.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "html"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_html",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert HTML to PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "Convert a web page to PDF"
+    },
+    "description": "Render a public web page to a PDF (hosted integration; private addresses are refused). Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 0,
+          "minItems": 0,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/url`.",
+          "properties": {
+            "url": {
+              "description": "A public http or https URL (ports 80 and 443), with no credentials in it. Private,\nloopback, link-local and metadata addresses are refused before the page is requested, and\nagain through redirects and sub-resources.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_url",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert a web page to PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Convert an email to PDF"
+    },
+    "description": "Render an .eml email to a PDF: headers, body, inline images and an attachment list (hosted integration). Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/email`. The message itself is the single `file`.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_email",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert an email to PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Fill a template into a PDF"
+    },
+    "description": "Fill an HTML template with JSON data and render it to a PDF (logic-less templates, hosted integration). Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 0,
+          "minItems": 0,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/template`.",
+          "properties": {
+            "data": {
+              "default": null,
+              "description": "The data the template reads, a JSON object or array. Up to 4 MB."
+            },
+            "template": {
+              "description": "The template: HTML with `{{name}}` values (always HTML-escaped), `{{#list}}..{{/list}}`\nloops and sections, `{{^x}}..{{/x}}` inverted sections and `{{! comments }}`. There is no\ncode, no raw output and no includes.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "template"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_template",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Fill a template into a PDF"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Convert an Office document to PDF"
+    },
+    "description": "Convert an Office document (DOCX, XLSX, PPTX, ODT, ODS, ODP, RTF, DOC, XLS, PPT) to a PDF with LibreOffice (hosted integration). Output: pdf. Input files are sent base64 encoded in `files`.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "PDF files, each base64 encoded",
+          "items": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": false,
+          "description": "Options of `POST /v1/convert/office`. The document is the single `file`; its format is read\nfrom its bytes, not from its name.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "convert_office",
+    "securitySchemes": [
+      {
+        "scopes": [
+          "mcp"
+        ],
+        "type": "oauth2"
+      }
+    ],
+    "title": "Convert an Office document to PDF"
+  }
+]

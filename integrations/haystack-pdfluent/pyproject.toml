@@ -10,17 +10,18 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
-requires-python = ">=3.9"
-# haystack-ai is Apache-2.0. Local mode needs pdfluent 1.2.0 or later (pdfluent.chunks), tested
-# against 1.4.0; API mode needs no engine, only the key.
-dependencies = ["haystack-ai>=2.0"]
+requires-python = ">=3.10"
+# haystack-ai is Apache-2.0. Haystack 3.x needs Python 3.10 (3.0) or 3.11 (3.5 and later); CI tests
+# the current 3.x. API mode needs no engine, only the key; local mode needs the engine extra.
+# 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
+# scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
+dependencies = ["haystack-ai>=3.0,<4"]
 keywords = ["haystack", "converter", "pdf", "rag", "pdfluent"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -30,12 +31,13 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-local = ["pdfluent>=1.2.0"]
+local = ["pdfluent>=1.6.0"]
 
 [project.urls]
 Homepage = "https://pdfluent.com"
 Documentation = "https://pdfluent.com/docs"
-Pricing = "https://pdfluent.com/sdk/pricing"
+"API pricing" = "https://pdfluent.com/pricing/"
+"API quickstart" = "https://pdfluent.com/docs/api/quickstart/"
 Repository = "https://github.com/pdfluent/pdfluent-sdk"
 "Bug Tracker" = "https://github.com/pdfluent/pdfluent-sdk/issues"
 

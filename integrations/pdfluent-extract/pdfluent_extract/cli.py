@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Innovation Trigger B.V.
 #
-# PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-# the PDFluent Commercial Licence. See the LICENSE file in this repository --
+# Licensed under the MIT licence. See the LICENSE file in this repository --
 # that file travels with the copy you received, which a URL does not.
 """The `pdfluent-extract` console script: files to Markdown, JSON and chunks.
 
@@ -31,7 +30,7 @@ def parse_pages(spec: str) -> List[int]:
     """`1-3,5` into sorted, deduplicated 0-based page indices.
 
     Users count from 1; the engine counts from 0. A bad spec raises
-    ValueError naming it — the caller reports that as a usage error.
+    ValueError naming it - the caller reports that as a usage error.
     """
     items = spec.split(",")
     pages: List[int] = []

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Innovation Trigger B.V.
 //
-// PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-// the PDFluent Commercial Licence. See the LICENSE file in this repository --
+// Licensed under the MIT licence. See the LICENSE file in this repository --
 // that file travels with the copy you received, which a URL does not.
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -23,7 +22,7 @@ describe('published manifest', () => {
     expect(manifest.name).toBe('@pdfluent/extract')
     expect(manifest.version).toBe('0.1.0')
     expect(manifest.description).toBe(
-      'PDF to Markdown, JSON and RAG chunks — fast, local, no system dependencies',
+      'PDF to Markdown, JSON and RAG chunks - fast, local, no system dependencies',
     )
     expect(manifest.description.length).toBeLessThanOrEqual(90)
   })
@@ -37,22 +36,25 @@ describe('published manifest', () => {
     expect(subpath.require.default).toBe('./dist/cjs/index.js')
   })
 
-  test('packs code, types and both licence texts', () => {
-    for (const entry of ['dist/', 'LICENSE', 'LICENSE-COMMERCIAL', 'LICENSE-OFFER', 'README.md']) {
+  test('packs code, types and the licence text', () => {
+    for (const entry of ['dist/', 'LICENSE', 'README.md']) {
       expect(manifest.files).toContain(entry)
     }
   })
 
-  test('declares the same dual licence as the other npm packages', () => {
-    // npm rejects a LicenseRef expression outright, so the field points at
-    // the file — the same pointer @pdfluent/node publishes.
-    expect(manifest.license).toBe('SEE LICENSE IN LICENSE-OFFER')
-    const offer = readFileSync(resolve(root, 'LICENSE-OFFER'), 'utf8')
-    expect(offer).toContain('AGPL-3.0-only OR LicenseRef-PDFluent-Commercial')
+  test('declares the same MIT licence as the other npm packages', () => {
+    expect(manifest.license).toBe('MIT')
+    expect(manifest.files).not.toContain('LICENSE-COMMERCIAL')
+    expect(manifest.files).not.toContain('LICENSE-OFFER')
+    // The licence expression has one source: the engine binding manifest.
+    const engine = readFileSync(resolve(here, '../../../crates/pdf-python/Cargo.toml'), 'utf-8')
+    const licence = /^license\s*=\s*"([^"]+)"/m.exec(engine)?.[1] ?? ''
+    expect(licence).not.toBe('')
+    expect(licence).toBe('MIT')
   })
 
   test('depends on the same major of @pdfluent/node', () => {
-    expect(manifest.dependencies['@pdfluent/node']).toBe('^1.1.0')
+    expect(manifest.dependencies['@pdfluent/node']).toBe('^1.6.0')
   })
 
   test('exposes the pdfluent-extract console script', () => {
@@ -84,7 +86,6 @@ describe('published README', () => {
     expect(readme).toContain('musl')
     expect(readme).toContain("quality: 'fast'")
     expect(readme).toContain('## Licence')
-    expect(readme).toContain(PRICING)
   })
 
   test('links are absolute', () => {

@@ -138,6 +138,48 @@ jobs:
             python3 scripts/ci/licence_signoff.py "${sha}~1..${sha}"
           done
 
+  integrations:
+    name: The framework integrations pass on the current framework releases
+    # The Haystack maintainers asked for tests that run in CI on the current
+    # Haystack 3.x before they list the integration (pdfluent/pdfluent-sdk
+    # integrations, 18-12-2026). The engine-side runs are private, so a
+    # reviewer could see none of them. This one runs where they can look: on
+    # the public repository, against the engine wheel from PyPI, the way a
+    # user installs it. Pinned frameworks, the same pins as the private runs.
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The integrations guard goes red where it must
+        run: |
+          python -m pip install --quiet pyyaml
+          python3 scripts/ci/test_integrations_say_one_thing.py
+      - name: Every integration says what is true today and is tested
+        run: python3 scripts/ci/integrations_say_one_thing.py
+      - name: Install the engine and the pinned frameworks
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install --quiet --upgrade pip pytest pdfluent
+          python -m pip install --quiet langchain-core==1.6.5 langchain-text-splitters llama-index-core==0.14.25 haystack-ai==3.6.0 markitdown==0.1.10 "dlt[duckdb]==1.32.0"
+          python -m pip install --quiet --no-deps integrations/langchain-pdfluent integrations/llama-index-readers-pdfluent integrations/haystack-pdfluent integrations/pdfluent-dlt integrations/markitdown-pdfluent
+      - name: Haystack
+        run: pytest integrations/haystack-pdfluent/tests -q
+      - name: LangChain
+        if: ${{ !cancelled() }}
+        run: pytest integrations/langchain-pdfluent/tests -q
+      - name: LlamaIndex
+        if: ${{ !cancelled() }}
+        run: pytest integrations/llama-index-readers-pdfluent/tests -q
+      - name: MarkItDown
+        if: ${{ !cancelled() }}
+        run: pytest integrations/markitdown-pdfluent/tests -q
+      - name: dlt
+        if: ${{ !cancelled() }}
+        run: pytest integrations/pdfluent-dlt/tests -q
+
   readme-claims:
     name: Every README figure carries a claim ID
     # The README is also written on this side (a pull request, a direct commit), where the engine's own

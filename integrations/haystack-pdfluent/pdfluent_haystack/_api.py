@@ -39,6 +39,21 @@ def resolve_key(api_key: Optional[str]) -> Optional[str]:
     return api_key or os.environ.get("PDFLUENT_API_KEY") or None
 
 
+class _RefuseRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: the request carries your keys, and a Location names another host."""
+
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        raise ApiError("the hosted API redirected the request; not following it with your key")
+
+
+_OPENER = urllib.request.build_opener(_RefuseRedirect)
+
+
+def _is_header_value(value: str) -> bool:
+    """True if http.client accepts ``value``: latin-1, no control character."""
+    return all(32 <= ord(c) <= 255 and ord(c) != 127 or c == "\t" for c in value)
+
+
 class Byok:
     """Your own embedding provider key and, optionally, its OpenAI-compatible base URL.
 
@@ -93,6 +108,55 @@ def _multipart(pdf: bytes, options: Mapping[str, Any]) -> "tuple[bytes, str]":
     return body, f"multipart/form-data; boundary={boundary}"
 
 
+def _request(
+    path: str,
+    pdf: bytes,
+    api_key: str,
+    api_url: Optional[str],
+    options: Mapping[str, Any],
+    byok: Optional[Byok],
+) -> "tuple[urllib.request.Request, Tuple[str, ...]]":
+    """The POST request and the secrets that must not appear in any message about it."""
+    body, content_type = _multipart(pdf, options)
+    headers = {"content-type": content_type, "x-api-key": api_key}
+    secrets: Tuple[str, ...] = (api_key,)
+    if not _is_header_value(api_key):
+        raise ApiError("the API key is not a valid header value")
+    if byok is not None:
+        secrets = byok.secrets() + secrets
+        if path == EMBEDDINGS_PATH:
+            byok_headers = byok.headers()
+            if not _is_header_value(byok_headers["x-byok-embedding-key"]):
+                raise ApiError("the BYOK embedding key is not a valid header value")
+            if not _is_header_value(byok_headers.get("x-byok-embedding-base-url", "")):
+                raise ApiError("the BYOK embedding base URL is not a valid header value")
+            headers.update(byok_headers)
+    url = (api_url or os.environ.get("PDFLUENT_API_URL") or DEFAULT_URL).rstrip("/") + path
+    return urllib.request.Request(url, data=body, method="POST", headers=headers), secrets
+
+
+def _error_message(error: urllib.error.HTTPError, secrets: Sequence[str]) -> str:
+    """The message for an HTTP error, scrubbed. A body it cannot read gives the status alone."""
+    try:
+        err = json.loads(error.read())["error"]
+        message = f"{error.code} {err.get('code', '')}: {err.get('message', '')}"
+    except (ValueError, KeyError, TypeError, AttributeError):
+        message = f"the hosted API answered {error.code}"
+    # A provider can echo what it received; nothing of ours or yours is passed on.
+    return _scrub(message, secrets)
+
+
+def _json_object(raw: bytes) -> Dict[str, Any]:
+    """The answer body as a JSON object, or an ApiError."""
+    try:
+        answer = json.loads(raw)
+    except ValueError:
+        answer = None
+    if not isinstance(answer, dict):
+        raise ApiError("the hosted API sent an answer that is not a JSON object")
+    return answer
+
+
 def _post(
     path: str,
     pdf: bytes,
@@ -103,44 +167,36 @@ def _post(
     byok: Optional[Byok] = None,
     timeout: float = 300.0,
 ) -> Dict[str, Any]:
-    body, content_type = _multipart(pdf, options)
-    headers = {"content-type": content_type, "x-api-key": api_key}
-    secrets: Tuple[str, ...] = ()
-    if byok is not None:
-        headers.update(byok.headers())
-        secrets = byok.secrets() + (api_key,)
-    else:
-        secrets = (api_key,)
-    request = urllib.request.Request(
-        (api_url or os.environ.get("PDFLUENT_API_URL") or DEFAULT_URL).rstrip("/") + path,
-        data=body,
-        method="POST",
-        headers=headers,
-    )
+    request, secrets = _request(path, pdf, api_key, api_url, options, byok)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return dict(json.loads(response.read()))
+        with _OPENER.open(request, timeout=timeout) as response:
+            raw = response.read()
     except urllib.error.HTTPError as e:
-        try:
-            err = json.loads(e.read())["error"]
-            message = f"{e.code} {err.get('code', '')}: {err.get('message', '')}"
-        except (ValueError, KeyError, TypeError):
-            message = f"the hosted API answered {e.code}"
-        # A provider can echo what it received; nothing of ours or yours is passed on.
-        raise ApiError(_scrub(message, secrets)) from None
+        raise ApiError(_error_message(e, secrets)) from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise ApiError("the hosted API is not reachable") from None
+    return _json_object(raw)
+
+
+def _chunks_of(answer: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """The ``chunks`` of an answer: a list of objects, or an ApiError."""
+    chunks = answer.get("chunks")
+    if not isinstance(chunks, list) or not all(isinstance(c, dict) for c in chunks):
+        raise ApiError("the hosted API sent no chunks list")
+    return list(chunks)
 
 
 def fetch_chunks_bytes(pdf: bytes, **kw: Any) -> List[Dict[str, Any]]:
     """The ``chunks`` of ``POST /v1/extract/chunks`` for one PDF given as bytes."""
-    return list(_post(CHUNKS_PATH, pdf, **kw)["chunks"])
+    return _chunks_of(_post(CHUNKS_PATH, pdf, **kw))
 
 
 def fetch_embeddings_bytes(pdf: bytes, **kw: Any) -> Dict[str, Any]:
     """The answer of ``POST /v1/extract/embeddings``: ``chunks`` each with an ``embedding``, and the
     ``model``, ``region`` and ``data_left_eu`` fields. Sends the BYOK key, if any, on this call only."""
-    return _post(EMBEDDINGS_PATH, pdf, **kw)
+    answer = _post(EMBEDDINGS_PATH, pdf, **kw)
+    _chunks_of(answer)
+    return answer
 
 
 def fetch_chunks(pdf_path: str, **kw: Any) -> List[Dict[str, Any]]:
@@ -184,11 +240,18 @@ def api_options(
     return options
 
 
+def _page_index(page_number: Any) -> int:
+    """The 0-based page of a 1-based ``page_number``; page 0 if it is not an integer >= 1."""
+    if isinstance(page_number, int) and not isinstance(page_number, bool) and page_number >= 1:
+        return page_number - 1
+    return 0
+
+
 def chunk_metadata(source: str, chunk: Mapping[str, Any]) -> Dict[str, Any]:
     """The metadata of one chunk, named like the local loaders' where there is an equivalent."""
     meta: Dict[str, Any] = {
         "source": source,
-        "page": int(chunk.get("page_number", 1)) - 1,
+        "page": _page_index(chunk.get("page_number")),
         "kind": chunk.get("type"),
         "bbox": chunk.get("bbox"),
         "element_id": chunk.get("element_id"),

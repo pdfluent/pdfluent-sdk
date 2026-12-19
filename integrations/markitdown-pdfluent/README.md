@@ -32,4 +32,4 @@ every other format keeps using MarkItDown's own converters.
 ## Licence
 
 This plugin is MIT licensed; see `LICENSE`. The PDFluent engine it calls (`pdfluent` on PyPI) is
-licensed separately, under AGPL-3.0 or a commercial licence.
+MIT licensed too.

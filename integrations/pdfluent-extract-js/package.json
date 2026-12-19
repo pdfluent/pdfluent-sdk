@@ -1,7 +1,8 @@
 {
   "name": "@pdfluent/extract",
   "version": "0.1.0",
-  "description": "PDF to Markdown, JSON and RAG chunks — fast, local, no system dependencies",
+  "author": "Innovation Trigger B.V. <team@pdfluent.com>",
+  "description": "PDF to Markdown, JSON and RAG chunks - fast, local, no system dependencies",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/cjs/index.d.ts",
@@ -23,8 +24,6 @@
   "files": [
     "dist/",
     "LICENSE",
-    "LICENSE-COMMERCIAL",
-    "LICENSE-OFFER",
     "README.md"
   ],
   "scripts": {
@@ -43,7 +42,7 @@
     "pdf-to-text",
     "pdfluent"
   ],
-  "license": "SEE LICENSE IN LICENSE-OFFER",
+  "license": "MIT",
   "homepage": "https://pdfluent.com",
   "repository": {
     "type": "git",
@@ -56,7 +55,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@pdfluent/node": "^1.1.0"
+    "@pdfluent/node": "^1.6.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
