@@ -20,7 +20,7 @@ const PRICING = 'https://pdfluent.com/sdk/pricing/'
 describe('published manifest', () => {
   test('names the package with a short summary', () => {
     expect(manifest.name).toBe('@pdfluent/extract')
-    expect(manifest.version).toBe('0.1.0')
+    expect(manifest.version).toBe('0.2.0')
     expect(manifest.description).toBe(
       'PDF to Markdown, JSON and RAG chunks - fast, local, no system dependencies',
     )

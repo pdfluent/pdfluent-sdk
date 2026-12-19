@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langchain-pdfluent"
-version = "0.2.0"
+version = "0.3.0"
 description = "LangChain document loader for PDFluent: PDF blocks, tables or markdown pages with page, box, kind and confidence, locally, fast or balanced quality."
 readme = "README.md"
 license = "MIT"

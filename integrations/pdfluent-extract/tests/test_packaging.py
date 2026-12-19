@@ -31,7 +31,7 @@ PRICING = "https://pdfluent.com/sdk/pricing/"
 
 def test_metadata_names_the_package_and_a_short_summary():
     assert PROJECT["name"] == "pdfluent-extract"
-    assert PROJECT["version"] == "0.1.0"
+    assert PROJECT["version"] == "0.2.0"
     assert PROJECT["readme"] == "README.md"
     assert PROJECT["authors"] == [
         {"name": "Innovation Trigger B.V.", "email": "team@pdfluent.com"}

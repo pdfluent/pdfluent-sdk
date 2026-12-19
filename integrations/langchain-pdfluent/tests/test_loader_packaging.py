@@ -35,7 +35,7 @@ PRICING = "https://pdfluent.com/sdk/pricing"
 
 def test_metadata_names_the_package_and_its_readme():
     assert PROJECT["name"] == "langchain-pdfluent"
-    assert PROJECT["version"] == "0.2.0"
+    assert PROJECT["version"] == "0.3.0"
     assert PROJECT["description"].strip()
     assert PROJECT["readme"] == "README.md"
     assert PROJECT["authors"] == [

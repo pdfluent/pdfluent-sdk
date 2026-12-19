@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "markitdown-pdfluent"
-version = "0.1.0"
+version = "0.2.0"
 description = "A MarkItDown plugin that converts PDFs to Markdown with the PDFluent engine: reading order, headings, lists and tables, locally and offline."
 readme = "README.md"
 license = "MIT"

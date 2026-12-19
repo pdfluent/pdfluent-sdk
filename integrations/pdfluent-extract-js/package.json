@@ -1,6 +1,6 @@
 {
   "name": "@pdfluent/extract",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Innovation Trigger B.V. <team@pdfluent.com>",
   "description": "PDF to Markdown, JSON and RAG chunks - fast, local, no system dependencies",
   "main": "./dist/cjs/index.js",

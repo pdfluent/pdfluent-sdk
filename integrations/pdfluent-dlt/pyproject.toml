@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pdfluent-dlt"
-version = "0.1.0"
+version = "0.2.0"
 description = "A dlt resource over PDFluent: PDFs to structure-aware rows that dlt loads into DuckDB, Postgres, Snowflake, BigQuery, Databricks, Qdrant, Weaviate and the other dlt destinations."
 readme = "README.md"
 license = "MIT"
