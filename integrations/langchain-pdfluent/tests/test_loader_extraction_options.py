@@ -1,7 +1,7 @@
 """The 1.2 extraction options and a real document, end to end.
 
 Every test here opens a real PDF from the repository (the structured fixture
-every binding suite reads, and the IRS Form 1040 in corpus/) through the built
+every binding suite reads, and the IRS Form 1040 in crates/pdfluent/tests/fixtures/) through the built
 ``pdfluent`` wheel -- nothing is stubbed -- and checks content and metadata.
 """
 
@@ -20,7 +20,8 @@ from langchain_pdfluent import PDFluentLoader
 
 REPO = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 STRUCTURED_PDF = os.path.join(REPO, "fixtures", "structured.pdf")
-FORM_1040_PDF = os.path.join(REPO, "corpus", "f1040.pdf")
+# The public copy: corpus/ stays out of the published tree (docs/PUBLIC_TREE.toml), this one does not.
+FORM_1040_PDF = os.path.join(REPO, "crates", "pdfluent", "tests", "fixtures", "f1040.pdf")
 EXAMPLES = os.path.join(os.path.dirname(__file__), "..", "examples")
 
 

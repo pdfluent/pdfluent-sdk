@@ -13,9 +13,8 @@ authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
 requires-python = ">=3.9"
 # langchain-core is MIT. pdfluent 1.2.0 was the first release whose `pdfluent.chunks`
 # takes `quality`, `pages` and the `document` mode, which this loader passes through.
-# The licence expression is the one in crates/pdf-python/pyproject.toml, held
-# equal by the packaging test; a later switch to MIT is that one line plus the
-# two licence files, here and there.
+# The licence is MIT, the engine's licence too: the packaging test holds it equal to
+# crates/pdf-python/pyproject.toml.
 # 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
 # scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
 dependencies = ["pdfluent>=1.6.0", "langchain-core>=0.3"]

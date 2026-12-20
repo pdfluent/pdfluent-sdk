@@ -11,7 +11,7 @@ pip install pdfluent-haystack            # hosted API mode
 pip install "pdfluent-haystack[local]"   # also the local engine
 ```
 
-It needs Python 3.10 or later and Haystack 3.x (`haystack-ai`). Local mode also needs `pdfluent`
+It needs Python 3.11 or later and Haystack 3.6 or a later 3.x (`haystack-ai`). Local mode also needs `pdfluent`
 1.6.0 or later, which the `local` extra installs.
 
 ## Two modes

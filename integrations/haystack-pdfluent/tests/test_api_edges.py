@@ -261,7 +261,7 @@ class RedirectServer:
         self.server.server_close()
 
 
-@pytest.mark.parametrize("status", [301, 302, 303])
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
 def test_a_redirect_is_refused_and_not_followed(status):
     with RedirectServer(status) as server:
         with pytest.raises(_api.ApiError) as raised:
@@ -319,3 +319,39 @@ def test_embeddings_answer_without_a_list_of_objects_is_an_api_error(urlopen, bo
 @pytest.mark.parametrize("page", [None, "x", 0, -2, True, 1.5])
 def test_chunk_metadata_falls_back_to_page_zero_for_a_bad_page_number(page):
     assert _api.chunk_metadata("s", {"page_number": page})["page"] == 0
+
+
+@pytest.mark.parametrize("chunk", [{}, {"text": None}, {"text": 3}])
+def test_a_chunk_without_text_is_an_api_error(chunk):
+    with pytest.raises(_api.ApiError, match="the hosted API sent a chunk without text"):
+        _api.chunk_text(chunk)
+
+
+@pytest.mark.parametrize(
+    "chunk",
+    [{"text": "a"}, {"text": "a", "embedding": None}, {"text": "a", "embedding": []},
+     {"text": "a", "embedding": ["x"]}, {"text": "a", "embedding": [True]}],
+)
+def test_a_chunk_without_an_embedding_is_an_api_error(chunk):
+    with pytest.raises(_api.ApiError, match="the hosted API sent a chunk without an embedding"):
+        _api.chunk_embedding(chunk)
+
+
+def test_a_whole_chunk_gives_its_text_and_its_embedding_as_floats():
+    assert _api.chunk_text({"text": "a"}) == "a"
+    assert _api.chunk_embedding({"embedding": [1, 0.5]}) == [1.0, 0.5]
+
+
+NO_TEXT = b'{"chunks": [{"page_number": 1}]}'
+NO_EMBEDDING = b'{"chunks": [{"text": "a", "page_number": 1}], "model": "m"}'
+
+
+@pytest.mark.parametrize("body,embed,what", [(NO_TEXT, False, "text"), (NO_EMBEDDING, True, "an embedding")])
+def test_the_converter_answers_a_chunk_without_a_field_with_an_api_error(urlopen, tmp_path, body, embed, what):
+    from pdfluent_haystack import PDFluentConverter
+
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF")
+    urlopen.outcome = Answer(body)
+    with pytest.raises(_api.ApiError, match=f"a chunk without {what}"):
+        PDFluentConverter(api_key=KEY, api_url="https://h", embed=embed).run(sources=[str(pdf)])

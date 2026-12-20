@@ -10,19 +10,19 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
-requires-python = ">=3.10"
-# haystack-ai is Apache-2.0. Haystack 3.x needs Python 3.10 (3.0) or 3.11 (3.5 and later); CI tests
-# the current 3.x. API mode needs no engine, only the key; local mode needs the engine extra.
+requires-python = ">=3.11"
+# haystack-ai is Apache-2.0. The floor is the Haystack release CI tests (3.6.0, on Python 3.11 and
+# 3.12); Haystack 3.5 and later need Python 3.11. API mode needs no engine, only the key; local mode
+# needs the engine extra.
 # 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
 # scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
-dependencies = ["haystack-ai>=3.0,<4"]
+dependencies = ["haystack-ai>=3.6,<4"]
 keywords = ["haystack", "converter", "pdf", "rag", "pdfluent"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",

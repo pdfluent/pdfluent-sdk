@@ -191,15 +191,15 @@ class PDFluentConverter:
             extra_meta = _api.embedding_metadata(answer)
             return [
                 Document(
-                    content=c["text"],
-                    embedding=c["embedding"],
+                    content=_api.chunk_text(c),
+                    embedding=_api.chunk_embedding(c),
                     meta=self._meta({**_api.chunk_metadata(name, c), **extra_meta, **extra}),
                 )
                 for c in answer["chunks"]
             ]
         chunks = _api.fetch_chunks_bytes(data, api_key=self._api_key, api_url=self.api_url, options=options)
         return [
-            Document(content=c["text"], meta=self._meta({**_api.chunk_metadata(name, c), **extra})) for c in chunks
+            Document(content=_api.chunk_text(c), meta=self._meta({**_api.chunk_metadata(name, c), **extra})) for c in chunks
         ]
 
     def _local(self, name: str, data: bytes, extra: Dict[str, Any]) -> List[Document]:

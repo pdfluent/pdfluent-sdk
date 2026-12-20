@@ -186,13 +186,13 @@ class PDFluentLoader(BaseLoader):
             )
             extra = _api.embedding_metadata(answer)
             for chunk in answer["chunks"]:
-                meta = {**_api.chunk_metadata(self.file_path, chunk), **extra, "embedding": chunk["embedding"]}
-                yield Document(page_content=chunk["text"], metadata=self._meta(meta))
+                meta = {**_api.chunk_metadata(self.file_path, chunk), **extra, "embedding": _api.chunk_embedding(chunk)}
+                yield Document(page_content=_api.chunk_text(chunk), metadata=self._meta(meta))
             return
         for chunk in _api.fetch_chunks(
             self.file_path, api_key=self.api_key, api_url=self.api_url, options=options
         ):
-            yield Document(page_content=chunk["text"], metadata=self._meta(_api.chunk_metadata(self.file_path, chunk)))
+            yield Document(page_content=_api.chunk_text(chunk), metadata=self._meta(_api.chunk_metadata(self.file_path, chunk)))
 
     def _local_documents(self) -> Iterator[Document]:
         for chunk in iter_chunks(

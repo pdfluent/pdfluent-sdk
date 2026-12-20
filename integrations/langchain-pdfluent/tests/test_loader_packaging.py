@@ -24,10 +24,50 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-# The licence expression has one source: the engine binding manifest.
-ENGINE_LICENCE = tomllib.loads(
-    (ROOT.parents[1] / "crates" / "pdf-python" / "Cargo.toml").read_text(encoding="utf-8")
-)["package"]["license"]
+ENGINE_MANIFEST = ROOT.parents[1] / "crates" / "pdf-python" / "pyproject.toml"
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", text)[:3])
+
+
+# The oldest engine this package accepts, read from its own pin.
+ENGINE_FLOOR = _version(
+    next(d for d in PROJECT["dependencies"] if re.match(r"pdfluent\s*>=", d)).split(">=", 1)[1]
+)
+
+
+def _engine_licence() -> str | None:
+    """The licence expression of the engine at this package's floor or later.
+
+    The engine binding manifest is the source where it is at the floor or later
+    (the engine repository). A tree that carries an older engine source, such as
+    the public pdfluent-sdk tree, reads the installed `pdfluent` wheel instead:
+    the release a user gets from PyPI. None when neither is at the floor.
+    """
+    if ENGINE_MANIFEST.is_file():
+        engine = tomllib.loads(ENGINE_MANIFEST.read_text(encoding="utf-8"))["project"]
+        if _version(engine["version"]) >= ENGINE_FLOOR:
+            return engine["license"]
+    from importlib import metadata
+
+    try:
+        wheel = metadata.distribution("pdfluent")
+    except metadata.PackageNotFoundError:
+        return None
+    if _version(wheel.version) < ENGINE_FLOOR:
+        return None
+    return wheel.metadata["License-Expression"]
+
+
+def _engine_licence_or_skip() -> str:
+    licence = _engine_licence()
+    if licence is None:
+        print("SKIPPED (not a pass): no pdfluent engine at the floor, in the tree or installed", file=sys.stderr)
+        pytest.skip("no pdfluent engine at the floor here")
+    return licence
+
+
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 PRICING = "https://pdfluent.com/sdk/pricing"
@@ -44,7 +84,7 @@ def test_metadata_names_the_package_and_its_readme():
 
 
 def test_licence_is_mit_and_its_file_ships():
-    assert PROJECT["license"] == ENGINE_LICENCE
+    assert PROJECT["license"] == "MIT"
     assert PROJECT["license-files"] == ["LICENSE"]
     for name in PROJECT["license-files"]:
         assert (ROOT / name).is_file()
@@ -130,16 +170,11 @@ def test_the_readme_links_to_the_public_benchmark_and_claims_no_numbers():
 
 
 def test_the_licence_expression_equals_the_pdfluent_package_it_wraps():
-    # One expression across the family, so a later switch is one line per
-    # manifest and nothing else to rewrite. The engine manifest is read when
-    # this runs from the repository; the sdist does not carry it, and then
-    # the run says so on stderr instead of passing in silence.
-    engine = ROOT.parents[1] / "crates" / "pdf-python" / "pyproject.toml"
-    if not engine.is_file():
-        print("SKIPPED (not a pass): crates/pdf-python/pyproject.toml is not here", file=sys.stderr)
-        pytest.skip("engine manifest not in this checkout")
-    wrapped = tomllib.loads(engine.read_text(encoding="utf-8"))["project"]
-    assert PROJECT["license"] == wrapped["license"]
+    # One expression across the family: the engine at this package's floor or
+    # later, from its manifest in the engine repository or from the installed
+    # wheel elsewhere. With neither, the run says so on stderr instead of
+    # passing in silence.
+    assert PROJECT["license"] == _engine_licence_or_skip()
     assert PROJECT["license-files"] == ["LICENSE"]
 
 

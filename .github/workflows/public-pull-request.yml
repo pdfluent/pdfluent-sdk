@@ -148,11 +148,16 @@ jobs:
     # user installs it. Pinned frameworks, the same pins as the private runs.
     if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the oldest Python every package here supports (Haystack 3.5 and later need it).
+        python-version: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
       - name: The integrations guard goes red where it must
         run: |
           python -m pip install --quiet pyyaml
@@ -162,9 +167,11 @@ jobs:
       - name: Install the engine and the pinned frameworks
         if: ${{ !cancelled() }}
         run: |
-          python -m pip install --quiet --upgrade pip pytest pdfluent
+          python -m pip install --quiet --upgrade pip pytest "pdfluent>=1.6.0"
           python -m pip install --quiet langchain-core==1.6.5 langchain-text-splitters llama-index-core==0.14.25 haystack-ai==3.6.0 markitdown==0.1.10 "dlt[duckdb]==1.32.0"
           python -m pip install --quiet --no-deps integrations/langchain-pdfluent integrations/llama-index-readers-pdfluent integrations/haystack-pdfluent integrations/pdfluent-dlt integrations/markitdown-pdfluent
+          # Which engine release the tests below run against, and the licence its wheel declares.
+          python -c 'from importlib.metadata import distribution as d; w = d("pdfluent"); print("pdfluent", w.version, "License-Expression:", w.metadata["License-Expression"])'
       - name: Haystack
         run: pytest integrations/haystack-pdfluent/tests -q
       - name: LangChain

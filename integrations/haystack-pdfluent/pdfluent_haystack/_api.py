@@ -186,6 +186,23 @@ def _chunks_of(answer: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return list(chunks)
 
 
+def chunk_text(chunk: Mapping[str, Any]) -> str:
+    """The ``text`` of one answer chunk, or an ApiError when the chunk carries none."""
+    text = chunk.get("text")
+    if not isinstance(text, str):
+        raise ApiError("the hosted API sent a chunk without text")
+    return text
+
+
+def chunk_embedding(chunk: Mapping[str, Any]) -> List[float]:
+    """The ``embedding`` of one answer chunk, or an ApiError when the chunk carries none."""
+    vector = chunk.get("embedding")
+    if (not isinstance(vector, list) or not vector
+            or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in vector)):
+        raise ApiError("the hosted API sent a chunk without an embedding")
+    return [float(x) for x in vector]
+
+
 def fetch_chunks_bytes(pdf: bytes, **kw: Any) -> List[Dict[str, Any]]:
     """The ``chunks`` of ``POST /v1/extract/chunks`` for one PDF given as bytes."""
     return _chunks_of(_post(CHUNKS_PATH, pdf, **kw))

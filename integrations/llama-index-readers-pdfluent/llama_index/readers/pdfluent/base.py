@@ -204,13 +204,13 @@ class PDFluentReader(BaseReader):
                 metadata = self._meta(
                     {**(extra_info or {}), **_api.chunk_metadata(str(file), chunk), **extra}
                 )
-                yield self._document(chunk["text"], metadata, chunk["embedding"])
+                yield self._document(_api.chunk_text(chunk), metadata, _api.chunk_embedding(chunk))
             return
         for chunk in _api.fetch_chunks(
             str(file), api_key=self.api_key, api_url=self.api_url, options=options
         ):
             metadata = self._meta({**(extra_info or {}), **_api.chunk_metadata(str(file), chunk)})
-            yield self._document(chunk["text"], metadata)
+            yield self._document(_api.chunk_text(chunk), metadata)
 
     def _local_documents(
         self, file: Union[str, Path], extra_info: Optional[Dict[str, Any]]
