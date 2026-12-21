@@ -5,10 +5,9 @@
 WHY A SIGN-OFF AND NOT A CLA
 
 A DCO certifies that the contributor had the right to submit the code. A CLA
-additionally assigns us the right to relicense it commercially. Only the second
-needs a lawyer, and there is no budget for one -- see
-docs/contribution/why-a-dco-and-not-a-cla.md for the decision and the condition
-that ends it.
+additionally assigns us the right to relicense it. Everything in this
+repository is MIT, in and out, so nothing needs relicensing -- see
+docs/contribution/why-a-dco-and-not-a-cla.md for the decision.
 
 WHY THE NAME HAS TO MATCH THE AUTHOR
 
@@ -23,7 +22,7 @@ WHY A CO-AUTHOR IS ASKED THE SAME QUESTION
 covered, and a co-author is recorded in one place only: a `Co-authored-by:`
 trailer. It is not the author field and not the committer field, so a gate that
 reads `%ae` sees one of the two people who wrote the change and certifies that
-one. The other wrote part of an AGPL crate and granted nothing, which is exactly
+one. The other wrote part of the change and certified nothing, which is exactly
 the state the DCO exists to make impossible.
 
 So every address in a `Co-authored-by:` trailer must appear in a

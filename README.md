@@ -44,13 +44,9 @@ npm install @pdfluent/node          # Node.js
 </tr>
 </table>
 
-![A statement printed to PDF, and the same statement after PDFluent redacted the
-bank line, watermarked it and converted it to PDF/A-1B](docs/readme-hero.png)
-
-<sup>Not a mock-up: `cargo run --example readme_hero` rebuilds this image from
-[`docs/hero/`](docs/hero/), and both panels, and the picture itself, come out
-of PDFluent's own rasterizer. The generator refuses to write it if the redacted
-text is still extractable or `validate_pdfa()` disagrees.</sup>
+<sup>The image at the top is not a mock-up: both panels, and the picture itself,
+come out of PDFluent's own rasterizer, and the generator refuses to write it if
+the redacted text is still extractable or `validate_pdfa()` disagrees.</sup>
 
 ## How it scores
 
@@ -91,10 +87,7 @@ fn main() -> Result<()> {
 
 [QUICKSTART.md](QUICKSTART.md) is the same five minutes in each language, and
 <https://pdfluent.com/cookbook/> has ten recipes with the explanation around
-them. Every block on that page is a `// site:<name>` marker in
-[`crates/pdfluent/examples/site_snippets.rs`](crates/pdfluent/examples/site_snippets.rs),
-which CI compiles: an example that stops building breaks the build rather than
-a reader's first attempt.
+them.
 
 ## Install
 
@@ -143,8 +136,8 @@ dependencies {
 }
 ```
 
-C and C++ link against `pdf-capi`; [SETUP.md](SETUP.md) has the header and the
-build flags.
+C and C++ link against the PDFluent C library; <https://pdfluent.com/docs/> has
+the header and the build flags.
 
 ### Command-line tool
 
@@ -181,10 +174,25 @@ their limits are on the [benchmarks page](https://pdfluent.com/benchmarks/)
 and in the [1.6.0 release
 notes](https://github.com/pdfluent/pdfluent-sdk/releases/tag/v1.6.0).
 
-## What is in here
+## What is in this repository
 
-The engine, the language bindings and the guards that gate them are in this one
-repository.
+The framework integrations, examples and the checks a pull request runs. The
+engine is not built here: it is released to PyPI, npm, crates.io, NuGet and
+Maven, under the MIT licence from 1.6.0, and everything here installs it from
+those releases (`pip install "pdfluent>=1.6.0"`).
+
+| path | what it holds |
+|---|---|
+| [`integrations/`](integrations/) | LangChain, LlamaIndex, Haystack, MarkItDown, dlt, the MCP server, and `pdfluent-extract` for Python and npm |
+| [`pdfluent-examples/`](pdfluent-examples/) | small programs per language, against the released packages |
+| [`fixtures/`](fixtures/) | the PDFs the integration tests read |
+| [`scripts/ci/`](scripts/ci/), [`.github/workflows/`](.github/workflows/) | the checks a pull request runs |
+
+The source of engine release 1.1.0 used to be in this tree as well. It was
+removed so the repository states one licence, and it stays in the git history
+(see [Licence](#licence)).
+
+## What the engine does
 
 **Structured extraction (Preview).** Every binding returns Markdown, blocks
 and Docling JSON. Rust, Python, Node and the CLI also return words with boxes,
@@ -255,28 +263,26 @@ pdfluent models install layout tables formula   # explicit, once; SHA-256 verifi
 pdfluent models status
 ```
 
-[Quality tiers](docs/STRUCTURED_EXTRACTION.md#quality-tiers) has the
-whole story: enabling, per-language options, errors and licences.
+The [documentation](https://pdfluent.com/docs/) has the whole story: enabling,
+per-language options, errors and licences.
 
 </details>
 
-## Build and test
+## Test the integrations
 
-Rust 1.94.0, pinned in [`rust-toolchain.toml`](rust-toolchain.toml) so `rustup`
-installs it on the first `cargo` call. The default feature set needs no system
-library beyond a C toolchain.
+Every integration is tested against the engine release from PyPI, the way a
+user installs it:
 
 ```
-cargo build -p pdfluent            # the SDK crate
-cargo test  -p pdfluent
-cargo fmt --all --check
-cargo clippy --workspace -- -D warnings
+pip install pytest "pdfluent>=1.6.0" langchain-core
+pip install --no-deps integrations/langchain-pdfluent
+pytest integrations/langchain-pdfluent/tests -q
+python3 scripts/ci/integrations_say_one_thing.py
 ```
 
-`cargo build --workspace` builds the bindings and the tools around the SDK as
-well, which is what CI does and what takes the time.
-
-Default features: `signing`, `pdfa`, `redaction`, `font-subset`.
+The [public pull request workflow](.github/workflows/public-pull-request.yml)
+does the same for every integration, on Python 3.11 and 3.12 with pinned
+framework releases.
 
 ## Community
 
@@ -301,8 +307,7 @@ landed carries a matching `Signed-off-by`.
 Security reports do not go in a public issue. [SECURITY.md](SECURITY.md) says
 where they go.
 
-[SETUP.md](SETUP.md) is the contributor onboarding, [CHANGELOG.md](CHANGELOG.md)
-is what changed and when, and <https://pdfluent.com> is the product around it.
+[CHANGELOG.md](CHANGELOG.md) is what changed and when, and <https://pdfluent.com> is the product around it.
 Runnable examples in Rust and a browser/WASM demo live in
 [`pdfluent/examples`](https://github.com/pdfluent/examples). This engine also
 ships inside [`pdfluent/pdfluent`](https://github.com/pdfluent/pdfluent), the
@@ -317,14 +322,15 @@ listed here so nobody has to wonder later where an image in our README comes
 from.
 
 The two images that are not external, `docs/readme-hero.png` and
-`docs/social-preview.png`, are ours outright. The hero is generated by
-`cargo run --example readme_hero` from the HTML in `docs/hero/`; the document on
-it is invented, and no customer document or test corpus appears in either.
+`docs/social-preview.png`, are ours outright. The document on the hero is
+invented, and no customer document or test corpus appears in either.
 
 ## Licence
 
-**MIT**, copyright 2026 Innovation Trigger B.V. From release 1.6.0 the SDK, its
-bindings and its integrations are under the MIT licence:
+**MIT**, copyright 2026 Innovation Trigger B.V. Everything in this repository
+is under the MIT licence in [LICENSE](LICENSE), and so is the engine from
+release 1.6.0: install it from PyPI with `pip install "pdfluent>=1.6.0"`, or
+from npm, crates.io, NuGet or Maven. One licence, one file:
 
 | file | what it is |
 |---|---|
@@ -338,34 +344,21 @@ is no trial, no licence key and nothing to activate: the compiled SDK carries no
 tier check, reads no key and never switches into a limited mode. Every
 capability is present in every build.
 
-Releases up to and including 1.5.x stay under the terms they were published
-with, the AGPL-3.0 or the PDFluent Commercial Licence at your option. The hosted
-service code in this repository (`crates/api-core`, `crates/pdfluent-ops`,
-`crates/xfa-pdfrest-compare`, `infra/hosted`, `services/`) is not part of the SDK
-and keeps that dual licence: [LICENSE-AGPL](LICENSE-AGPL) holds the FSF's text,
-verbatim and pinned by hash, and [LICENSE-COMMERCIAL](LICENSE-COMMERCIAL) the
-commercial one. [docs/licensing.md](docs/licensing.md) says which is which.
+Releases before 1.6.0 stay under the terms they were published with.
 
-### Not everything here is ours to license
+### Where the old engine source went
 
-Several crates in this repository are forks of third-party open-source projects
-and remain under their own permissive licences. They are not PDFluent's to
-relicense and need no licence from PDFluent.
+Until this change the repository also carried the source of engine release
+1.1.0, with the licence files that applied to it. It was removed so that the
+repository states one licence. It is not lost: the last tree that holds it, and
+those licence files, is commit
+[`02fa2caf`](https://github.com/pdfluent/pdfluent-sdk/tree/02fa2caff86ccd508e91d5f8aa3cdb4c9c62d0eb) in this
+repository's git history.
 
-| file | what it holds |
-|---|---|
-| [NOTICE](NOTICE) | which crates, and under what |
-| [`docs/licensing/boundary.toml`](docs/licensing/boundary.toml) | the same thing, machine-readable |
-| [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) | attribution for everything we ship |
-
-`scripts/ci/license_boundary.py` fails the build if a crate stops agreeing with
-the side of that boundary it is recorded on, and if `LICENSE-AGPL` moves by one
-byte from the text pinned at
-[`docs/licensing/agpl-text-provenance.md`](docs/licensing/agpl-text-provenance.md).
-
-The rendering path is built on [`hayro`](https://github.com/pdfluent/hayro),
+The engine's rendering path is built on [`hayro`](https://github.com/pdfluent/hayro),
 Laurenz Stampfl's PDF interpreter, written in Rust, mirrored under the PDFluent
-org, unmodified license terms as recorded in NOTICE above.
+org. The engine packages carry the NOTICE and third-party licence texts for
+the code they ship.
 
 **Is the SDK covered by the free PDFluent editor licence?** No. The PDFluent
 desktop editor is free to use, including at work, but that licence covers the
@@ -376,15 +369,15 @@ licence above.
 ### History
 
 Until 1 September 2026 `LICENSE` held an earlier proprietary licence, the
-PDFluent Commercial License v1.0 of 2 May 2026. It is withdrawn and kept, unaltered, at
-[`docs/licensing/archive/LICENSE-COMMERCIAL-v1.0-2026-05-02.txt`](docs/licensing/archive/LICENSE-COMMERCIAL-v1.0-2026-05-02.txt),
+PDFluent Commercial License v1.0 of 2 May 2026. It is withdrawn and kept,
+unaltered, in the git history at
+[`docs/licensing/archive/LICENSE-COMMERCIAL-v1.0-2026-05-02.txt`](https://github.com/pdfluent/pdfluent-sdk/blob/02fa2caff86ccd508e91d5f8aa3cdb4c9c62d0eb/docs/licensing/archive/LICENSE-COMMERCIAL-v1.0-2026-05-02.txt),
 because versions published under it are still out there and a licensee is
 entitled to read the terms they agreed to.
 
-From 1 September 2026 `LICENSE` carried a two-licence explanation and the AGPL
-text sat beside it in `LICENSE-AGPL`. From 7 September 2026 to 1.5.x `LICENSE`
-held the AGPL text alone. Since 1.6.0 `LICENSE` is the MIT text and the AGPL text
-is `LICENSE-AGPL` again, for the hosted code only.
+From 1 September 2026 to 1.5.x `LICENSE` held the terms those releases were
+published under; the same commit keeps them. Since 1.6.0 `LICENSE` is the MIT
+text, and since this change it is the only licence file in the tree.
 
 ---
 

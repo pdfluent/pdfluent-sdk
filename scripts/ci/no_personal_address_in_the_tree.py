@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Innovation Trigger B.V.
 #
-# PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-# the PDFluent Commercial Licence. See the LICENSE file in this repository --
+# Licensed under the MIT licence. See the LICENSE file in this repository --
 # that file travels with the copy you received, which a URL does not.
 
 """No tracked file publishes an address we decided not to publish.
@@ -93,11 +92,12 @@ FORBIDDEN: dict[str, str] = {
 # nobody could maintain. A hash comparison does not have to judge anything.
 ADRES = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
-# FLOOR: files read >= 500 -- the repository tracks several thousand. `git
+# FLOOR: files read >= 100 -- the repository tracks about 160 since the engine
+# source left it after 1.6.0 (several thousand before). `git
 # ls-files` in the wrong directory prints nothing and exits 0, and a scan over
 # no files reports a clean tree in exactly the words a real one uses. That is
 # the failure this guard has to survive, because it is the silent one.
-MINIMUM_BESTANDEN = 500
+MINIMUM_BESTANDEN = 100
 
 # Enough of a file to tell text from binary. Binaries carry no addresses worth
 # reading and decoding one is noise, so the NUL test happens on this much and the

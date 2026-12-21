@@ -213,8 +213,8 @@ async function pageThumb(page: PdfPage): Promise<RenderResult> {
 
 function handleError(err: unknown): void {
   // `PdfluentError` is the only error class the package exports. Branch on
-  // `.code` (the C8 catalogue in docs/error_catalogue.md), never on
-  // `.message` — see the wire-format note in crates/pdf-node/src/error.rs.
+  // `.code` (the error catalogue at https://pdfluent.com/docs/), never on
+  // `.message`, whose wording may change between releases.
   if (err instanceof PdfluentError) {
     switch (err.code) {
       case 'E-PARSE-INVALID-PDF':

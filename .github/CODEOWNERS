@@ -7,6 +7,6 @@
 # writing the same name.
 #
 # It assigns a reviewer. It does not require one: `require_code_owner_reviews`
-# is off in docs/PUBLIC_BRANCH_PROTECTION.toml, because with a single account a
+# is off in the branch protection of `main`, because with a single account a
 # review requirement is a lock whose key is in the same pocket.
 * @jasperdew

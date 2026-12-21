@@ -6,7 +6,9 @@
   "scripts": {
     "typecheck": "tsc --strict --noEmit"
   },
-  "_comment": "Type-checked in CI by scripts/ci/node_types_gate.sh, which installs the PACKED tarball into throwaway projects (node16 ESM, node16 CJS, bundler) and compiles this file against the package name. The tsconfig here keeps a 'paths' entry so the file can also be checked by hand against the working tree, but that path never exercises the exports map -- which is why it compiled green for months while the package was broken (#585).",
+  "dependencies": {
+    "@pdfluent/node": "^1.6.0"
+  },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"

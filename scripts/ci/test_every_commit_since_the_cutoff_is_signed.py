@@ -78,13 +78,13 @@ def main() -> int:
     cut = cut_at()
     print(f"[signoff-test] cutoff the guard compiles with: {cut}")
 
-    # The two cutoffs must not drift apart. ci.yml derives the same moment, and
+    # The two cutoffs must not drift apart. public-pull-request.yml derives the same moment, and
     # a guard that disagrees with the job of the same name is worse than either.
-    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    ci = (ROOT / ".github" / "workflows" / "public-pull-request.yml").read_text()
     m = re.search(r"^\s*CUT_AT=(\d+)$", ci, re.M)
-    geval("ci.yml carries the same cutoff as the guard",
+    geval("public-pull-request.yml carries the same cutoff as the guard",
           bool(m) and int(m.group(1)) == cut,
-          f"ci.yml={m.group(1) if m else 'absent'} guard={cut}")
+          f"public-pull-request.yml={m.group(1) if m else 'absent'} guard={cut}")
 
     with tempfile.TemporaryDirectory(prefix="signoff-") as raw:
         tmp = Path(raw)

@@ -20,10 +20,18 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-# The licence expression has one source: the engine binding manifest.
-ENGINE_LICENCE = tomllib.loads(
-    (ROOT.parents[1] / "crates" / "pdf-python" / "Cargo.toml").read_text(encoding="utf-8")
-)["package"]["license"]
+
+
+def _engine_licence() -> str | None:
+    """The licence the installed `pdfluent` wheel declares; None when it is not installed."""
+    from importlib import metadata
+
+    try:
+        return metadata.distribution("pdfluent").metadata["License-Expression"]
+    except metadata.PackageNotFoundError:
+        return None
+
+
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 PRICING = "https://pdfluent.com/sdk/pricing/"
@@ -44,7 +52,11 @@ def test_metadata_names_the_package_and_a_short_summary():
 
 
 def test_licence_is_mit_and_its_file_ships():
-    assert PROJECT["license"] == ENGINE_LICENCE
+    assert PROJECT["license"] == "MIT"
+    # The engine this package runs on is MIT from 1.6.0, the floor it pins.
+    engine = _engine_licence()
+    if engine is not None:
+        assert engine == "MIT"
     assert PROJECT["license-files"] == ["LICENSE"]
     for name in PROJECT["license-files"]:
         assert (ROOT / name).is_file()

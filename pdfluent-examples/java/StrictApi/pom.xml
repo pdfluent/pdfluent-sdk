@@ -2,16 +2,10 @@
 <!--
     PDFluent Java SDK — golden-path example.
 
-    Pinned to com.pdfluent:pdfluent:0.1.0 (the binding version declared in
-    bindings/java/pom.xml). When the artifact is on Maven Central the
-    <dependency> below switches to the registry by simply removing the
-    <scope>system</scope> and <systemPath> elements.
+    Pinned to com.pdfluent:pdfluent:1.6.0, served from the PDFluent Maven
+    repository (https://maven.pdfluent.com) declared below.
 
-    During beta development you must build the binding first:
-
-        cd bindings/java && mvn install -DskipTests
-
-    Then build this example:
+    Build this example:
 
         cd pdfluent-examples/java/StrictApi && mvn package -DskipTests
 -->
@@ -30,8 +24,15 @@
     <properties>
         <maven.compiler.release>11</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <pdfluent.version>0.1.0</pdfluent.version>
+        <pdfluent.version>1.6.0</pdfluent.version>
     </properties>
+
+    <repositories>
+        <repository>
+            <id>pdfluent</id>
+            <url>https://maven.pdfluent.com</url>
+        </repository>
+    </repositories>
 
     <dependencies>
         <dependency>

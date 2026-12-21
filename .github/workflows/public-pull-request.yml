@@ -1,26 +1,18 @@
 # What a pull request from a stranger runs (#232, #233).
 #
-# THE ONLY WORKFLOW HERE THAT A FORK'S PULL REQUEST CAN REACH
+# WHAT STANDS BETWEEN A PULL REQUEST AND `main`
 #
-# Every other workflow in this directory is either self-hosted or push-only
-# (#333): measured on 06-09-2026, none of the 34 carries a `pull_request`
-# trigger, and the public repository this tree seeds has no self-hosted runner
-# to offer. So on the day `pdfluent/pdfluent-sdk` receives its first outside
-# pull request, the whole of what stands between that change and `main` is what
-# is written below -- and a branch protection rule can only require a check that
-# some workflow actually produces.
+# This workflow, with `commit-identity.yml` and `no-tool-attribution.yml`
+# beside it, all on hosted runners. Since the engine source left this tree
+# after 1.6.0 there is nothing else here to build: the integrations are tested
+# against the engine releases from PyPI and npm, the way a user installs them.
 #
 # WHY THE JOBS ARE NAMED THE WAY THEY ARE
 #
 # A required status check is matched by the job's `name`, not by the file or the
-# job id. `No commit publishes a personal address` is the name the four public
-# repositories already report green today, from the standalone
-# `commit-identity.yml` each of them carries. The seeding replaces
-# `pdfluent/pdfluent-sdk`'s history wholesale (`scripts/release/seed_public_repo.sh
-# --replace`), so that file and the check behind it disappear from that
-# repository the moment it is seeded -- unless the name travels in this tree.
-# It does, from here, spelled identically, so the requirement set in
-# `docs/PUBLIC_BRANCH_PROTECTION.toml` keeps pointing at something that runs.
+# job id. `No commit publishes a personal address` and `Every commit carries a
+# sign-off` are the two checks the branch protection of `main` requires, so the
+# names stay spelled exactly as they are.
 #
 # WHY IT COSTS THIS REPOSITORY NOTHING
 #
@@ -170,6 +162,8 @@ jobs:
           python -m pip install --quiet --upgrade pip pytest "pdfluent>=1.6.0"
           python -m pip install --quiet langchain-core==1.6.5 langchain-text-splitters llama-index-core==0.14.25 haystack-ai==3.6.0 markitdown==0.1.10 "dlt[duckdb]==1.32.0"
           python -m pip install --quiet --no-deps integrations/langchain-pdfluent integrations/llama-index-readers-pdfluent integrations/haystack-pdfluent integrations/pdfluent-dlt integrations/markitdown-pdfluent
+          # The extract wrapper and the MCP server, with their own dependencies (mcp).
+          python -m pip install --quiet integrations/pdfluent-extract integrations/pdfluent-mcp
           # Which engine release the tests below run against, and the licence its wheel declares.
           python -c 'from importlib.metadata import distribution as d; w = d("pdfluent"); print("pdfluent", w.version, "License-Expression:", w.metadata["License-Expression"])'
       - name: Haystack
@@ -186,6 +180,30 @@ jobs:
       - name: dlt
         if: ${{ !cancelled() }}
         run: pytest integrations/pdfluent-dlt/tests -q
+      # These two ran on the engine side while the engine source was in this
+      # tree; they run here now, against the same wheel as the rest.
+      - name: pdfluent-extract
+        if: ${{ !cancelled() }}
+        run: pytest integrations/pdfluent-extract/tests -q
+      - name: MCP server
+        if: ${{ !cancelled() }}
+        run: pytest integrations/pdfluent-mcp/tests -q
+
+  extract-js:
+    name: The npm extract wrapper passes against the released engine
+    # @pdfluent/extract against @pdfluent/node from npm, the way a user installs it.
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install @pdfluent/node from npm and build the wrapper
+        # The CLI tests run the built `dist/cjs/cli.js`, so the build comes first.
+        run: cd integrations/pdfluent-extract-js && npm install --no-audit --no-fund && npm run build
+      - name: '@pdfluent/extract'
+        run: cd integrations/pdfluent-extract-js && npm test
 
   readme-claims:
     name: Every README figure carries a claim ID

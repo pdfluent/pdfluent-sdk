@@ -19,10 +19,6 @@ keywords:
   - rust
   - document-processing
   - digital-signature
-# The SPDX field takes one identifier and this project is offered under two:
-# the AGPL is the default, and the commercial licence is what pdfluent.com sells.
-# `license-url` points at the file that states both, so the metadata is not read
-# as "AGPL only".
-license: AGPL-3.0-only
+license: MIT
 license-url: https://github.com/pdfluent/pdfluent-sdk/blob/main/LICENSE
 version: 1.0.0
