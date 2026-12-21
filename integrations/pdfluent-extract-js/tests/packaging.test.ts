@@ -46,11 +46,6 @@ describe('published manifest', () => {
     expect(manifest.license).toBe('MIT')
     expect(manifest.files).not.toContain('LICENSE-COMMERCIAL')
     expect(manifest.files).not.toContain('LICENSE-OFFER')
-    // The licence expression has one source: the engine binding manifest.
-    const engine = readFileSync(resolve(here, '../../../crates/pdf-python/Cargo.toml'), 'utf-8')
-    const licence = /^license\s*=\s*"([^"]+)"/m.exec(engine)?.[1] ?? ''
-    expect(licence).not.toBe('')
-    expect(licence).toBe('MIT')
   })
 
   test('depends on the same major of @pdfluent/node', () => {

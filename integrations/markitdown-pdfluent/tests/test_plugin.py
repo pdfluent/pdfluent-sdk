@@ -12,7 +12,7 @@ from markitdown_pdfluent import PDFluentPdfConverter
 # The Form W-7 the engine's own learned tests use: tracked, and in the public tree too.
 # A `tests/fixtures/sample.pdf` was named here before, and `*.pdf` is ignored, so it
 # never reached a checkout and these tests could not run anywhere but one machine.
-PDF = Path(__file__).resolve().parents[3] / "crates" / "pdf-engine" / "tests" / "fixtures" / "learned" / "fw7.pdf"
+PDF = Path(__file__).resolve().parents[3] / "fixtures" / "fw7.pdf"
 
 
 def test_entry_point_is_discovered():
