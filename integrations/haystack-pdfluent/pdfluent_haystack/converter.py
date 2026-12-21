@@ -15,7 +15,7 @@ from __future__ import annotations
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from haystack import Document, component, default_from_dict, default_to_dict
 from haystack.dataclasses import ByteStream
@@ -160,6 +160,12 @@ class PDFluentConverter:
         return {"documents": documents}
 
     def _convert(self, source: Union[str, Path, ByteStream], extra: Dict[str, Any]) -> List[Document]:
+        name, data = self._read_source(source)
+        if self._api_key is not None:
+            return self._api_documents(name, data, extra)
+        return self._local(name, data, extra)
+
+    def _read_source(self, source: Union[str, Path, ByteStream]) -> Tuple[str, bytes]:
         if isinstance(source, ByteStream):
             name = str(source.meta.get("file_path", "stream"))
             data = source.data
@@ -167,33 +173,34 @@ class PDFluentConverter:
             name = str(source)
             with open(source, "rb") as handle:
                 data = handle.read()
-        if self._api_key is not None:
-            options = _api.api_options(
-                pages=self.pages, quality=self.quality, chunking_strategy=self.chunking_strategy,
-                max_characters=self.max_characters, overlap=self.overlap,
-                new_after_n_chars=self.new_after_n_chars,
-                combine_text_under_n_chars=self.combine_text_under_n_chars,
-                embedding_model=self.embedding_model if self.embed else None,
-                embedding_region=self.embedding_region if self.embed else None,
+        return name, data
+
+    def _api_documents(self, name: str, data: bytes, extra: Dict[str, Any]) -> List[Document]:
+        options = _api.api_options(
+            pages=self.pages, quality=self.quality, chunking_strategy=self.chunking_strategy,
+            max_characters=self.max_characters, overlap=self.overlap,
+            new_after_n_chars=self.new_after_n_chars,
+            combine_text_under_n_chars=self.combine_text_under_n_chars,
+            embedding_model=self.embedding_model if self.embed else None,
+            embedding_region=self.embedding_region if self.embed else None,
+        )
+        if self.embed:
+            answer = _api.fetch_embeddings_bytes(
+                data, api_key=self._api_key, api_url=self.api_url, options=options, byok=self._byok
             )
-            if self.embed:
-                answer = _api.fetch_embeddings_bytes(
-                    data, api_key=self._api_key, api_url=self.api_url, options=options, byok=self._byok
-                )
-                extra_meta = _api.embedding_metadata(answer)
-                return [
-                    Document(
-                        content=c["text"],
-                        embedding=c["embedding"],
-                        meta=self._meta({**_api.chunk_metadata(name, c), **extra_meta, **extra}),
-                    )
-                    for c in answer["chunks"]
-                ]
-            chunks = _api.fetch_chunks_bytes(data, api_key=self._api_key, api_url=self.api_url, options=options)
+            extra_meta = _api.embedding_metadata(answer)
             return [
-                Document(content=c["text"], meta=self._meta({**_api.chunk_metadata(name, c), **extra})) for c in chunks
+                Document(
+                    content=_api.chunk_text(c),
+                    embedding=_api.chunk_embedding(c),
+                    meta=self._meta({**_api.chunk_metadata(name, c), **extra_meta, **extra}),
+                )
+                for c in answer["chunks"]
             ]
-        return self._local(name, data, extra)
+        chunks = _api.fetch_chunks_bytes(data, api_key=self._api_key, api_url=self.api_url, options=options)
+        return [
+            Document(content=_api.chunk_text(c), meta=self._meta({**_api.chunk_metadata(name, c), **extra})) for c in chunks
+        ]
 
     def _local(self, name: str, data: bytes, extra: Dict[str, Any]) -> List[Document]:
         from pdfluent.chunks import iter_chunks  # imported here: API mode needs no engine

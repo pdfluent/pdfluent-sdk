@@ -4,7 +4,7 @@ PDF and Office files to Markdown, JSON and RAG chunks, in three calls. It is
 pure Python: the engine underneath is
 [`pdfluent`](https://pypi.org/project/pdfluent/), which pip pulls in
 automatically. There is nothing to compile and no system dependency to
-install — on Linux arm64 and Alpine/musl as much as anywhere else, because
+install - on Linux arm64 and Alpine/musl as much as anywhere else, because
 `pdfluent` 1.1.0 ships a wheel for every platform in the matrix below.
 
 ## Install
@@ -13,7 +13,7 @@ install — on Linux arm64 and Alpine/musl as much as anywhere else, because
 pip install pdfluent-extract
 ```
 
-It needs Python 3.8 or later and `pdfluent` 1.1.0 or later.
+It needs Python 3.8 or later and `pdfluent` 1.6.0 or later.
 
 ## Use
 
@@ -34,7 +34,7 @@ doc = to_json("report.pdf")
 print(doc["name"], len(doc["texts"]))
 ```
 
-`to_json` returns the file as a Docling `DoclingDocument`, as a dict — the
+`to_json` returns the file as a Docling `DoclingDocument`, as a dict - the
 same JSON `DoclingDocument.model_validate_json` reads.
 
 ## Command line
@@ -90,7 +90,7 @@ print(docs[0].text[:200])
 
 Every platform `pdfluent` 1.1.0 ships a wheel for: macOS (universal2),
 Windows x64, Linux x86_64 and arm64 on glibc (manylinux2014) and musl
-(musllinux_1_2) — Python 3.8 through 3.13 from one abi3 wheel per platform.
+(musllinux_1_2) - Python 3.8 through 3.13 from one abi3 wheel per platform.
 
 ## Quality
 
@@ -99,6 +99,4 @@ Further levels (vision/OCR) are designed later.
 
 ## Licence
 
-AGPL-3.0 or a commercial licence, at your option; see `LICENSE` and
-`LICENSE-COMMERCIAL`. The commercial licence is sold yearly and self-service
-at <https://pdfluent.com/sdk/pricing/>.
+MIT. See [LICENSE](https://github.com/pdfluent/pdfluent-sdk/blob/main/LICENSE). Copyright (c) 2026 Innovation Trigger B.V.

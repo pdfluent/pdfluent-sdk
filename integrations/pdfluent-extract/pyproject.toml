@@ -4,14 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pdfluent-extract"
-version = "0.1.0"
-description = "PDF to Markdown, JSON and RAG chunks — fast, local, no system dependencies"
+version = "0.2.0"
+description = "PDF to Markdown, JSON and RAG chunks - fast, local, no system dependencies"
 readme = "README.md"
-license = "AGPL-3.0-only OR LicenseRef-PDFluent-Commercial"
-license-files = ["LICENSE", "LICENSE-COMMERCIAL"]
-authors = [{ name = "Innovation Trigger B.V.", email = "hello@pdfluent.com" }]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
 requires-python = ">=3.8"
-dependencies = ["pdfluent>=1.1.0,<2"]
+# 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
+# scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
+dependencies = ["pdfluent>=1.6.0,<2"]
 keywords = ["pdf", "markdown", "rag", "llm", "chunking", "langchain", "llamaindex", "docling", "table-extraction", "pdf-to-text"]
 classifiers = [
     "Development Status :: 4 - Beta",

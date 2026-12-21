@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pdfluent-dlt"
+version = "0.2.0"
+description = "A dlt resource over PDFluent: PDFs to structure-aware rows that dlt loads into DuckDB, Postgres, Snowflake, BigQuery, Databricks, Qdrant, Weaviate and the other dlt destinations."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
+requires-python = ">=3.9"
+# dlt is Apache-2.0. The resource reads documents with the local pdfluent engine (pdfluent.columnar
+# first shipped in 1.5.0); destination credentials stay in the caller's own dlt secrets.
+# 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
+# scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
+dependencies = ["dlt>=1.0", "pdfluent>=1.6.0"]
+keywords = ["dlt", "etl", "pdf", "rag", "pdfluent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+Homepage = "https://pdfluent.com"
+Documentation = "https://pdfluent.com/docs"
+Pricing = "https://pdfluent.com/sdk/pricing"
+Repository = "https://github.com/pdfluent/pdfluent-sdk"
+"Bug Tracker" = "https://github.com/pdfluent/pdfluent-sdk/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pdfluent_dlt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

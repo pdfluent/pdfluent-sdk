@@ -4,16 +4,20 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langchain-pdfluent"
-version = "0.1.0"
-description = "LangChain document loader for PDFluent: PDF blocks and tables with page, box, kind and confidence per chunk."
+version = "0.3.0"
+description = "LangChain document loader for PDFluent: PDF blocks, tables or markdown pages with page, box, kind and confidence, locally, fast or balanced quality."
 readme = "README.md"
-license = "AGPL-3.0-only OR LicenseRef-PDFluent-Commercial"
-license-files = ["LICENSE", "LICENSE-COMMERCIAL"]
-authors = [{ name = "Innovation Trigger B.V.", email = "hello@pdfluent.com" }]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
 requires-python = ">=3.9"
-# langchain-core is MIT. pdfluent 1.1.0 is the first release with
-# `pdfluent.chunks`, which this loader is a thin wrapper around.
-dependencies = ["pdfluent>=1.1.0", "langchain-core>=0.3"]
+# langchain-core is MIT. pdfluent 1.2.0 was the first release whose `pdfluent.chunks`
+# takes `quality`, `pages` and the `document` mode, which this loader passes through.
+# The licence is MIT, the engine's licence too: the packaging test holds it equal to
+# crates/pdf-python/pyproject.toml.
+# 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
+# scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
+dependencies = ["pdfluent>=1.6.0", "langchain-core>=0.3"]
 keywords = ["langchain", "document-loader", "pdf", "rag", "pdfluent"]
 classifiers = [
     "Development Status :: 4 - Beta",

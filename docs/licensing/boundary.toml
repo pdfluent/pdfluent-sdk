@@ -441,33 +441,13 @@ side = "ours"
 # The LangChain and LlamaIndex loaders (#630): PyPI packages of our own code,
 # carrying the same expression as the pdfluent wheel they wrap.
 
-[[package]]
-manifest = "integrations/langchain-pdfluent/pyproject.toml"
-side = "ours"
-
-[[package]]
-manifest = "integrations/llama-index-readers-pdfluent/pyproject.toml"
-side = "ours"
-
 # The MCP server for agents (#625): a PyPI package of our own code, carrying
 # the same expression as the pdfluent wheel it wraps.
-
-[[package]]
-manifest = "integrations/pdfluent-mcp/pyproject.toml"
-side = "ours"
 
 # The extract wrappers (#636): a PyPI package of our own code carrying the
 # canonical expression, and its npm twin carrying SEE LICENSE IN
 # LICENSE-OFFER — npm refuses a LicenseRef (see [channel_representation]),
 # so the pointer is the documented exception, not a lesser licence.
-
-[[package]]
-manifest = "integrations/pdfluent-extract/pyproject.toml"
-side = "ours"
-
-[[package]]
-manifest = "integrations/pdfluent-extract-js/package.json"
-side = "ours"
 
 # Test harnesses, benchmarks and probes. Unpublishable by marker, declare nothing.
 
@@ -519,3 +499,39 @@ side = "example"
 [[package]]
 manifest = "pdfluent-examples/dotnet/StrictApi/StrictApi.csproj"
 side = "example"
+
+# The integrations (owner decision of 25-11-2026, #1583): MIT from the 1.6.0
+# releases on, the same rows the source repository books. `sdk` is MIT;
+# `mit-integration` is the explicit MIT allow-list for framework glue.
+
+[[package]]
+manifest = "integrations/langchain-pdfluent/pyproject.toml"
+side = "sdk"
+
+[[package]]
+manifest = "integrations/llama-index-readers-pdfluent/pyproject.toml"
+side = "sdk"
+
+[[package]]
+manifest = "integrations/pdfluent-mcp/pyproject.toml"
+side = "sdk"
+
+[[package]]
+manifest = "integrations/pdfluent-extract/pyproject.toml"
+side = "sdk"
+
+[[package]]
+manifest = "integrations/pdfluent-extract-js/package.json"
+side = "sdk"
+
+[[package]]
+manifest = "integrations/haystack-pdfluent/pyproject.toml"
+side = "mit-integration"
+
+[[package]]
+manifest = "integrations/markitdown-pdfluent/pyproject.toml"
+side = "mit-integration"
+
+[[package]]
+manifest = "integrations/pdfluent-dlt/pyproject.toml"
+side = "sdk"

@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Innovation Trigger B.V.
 #
-# PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-# the PDFluent Commercial Licence. See the LICENSE file in this repository --
+# Licensed under the MIT licence. See the LICENSE file in this repository --
 # that file travels with the copy you received, which a URL does not.
 """PDF and Office files to Markdown, JSON and RAG chunks, in three calls.
 
@@ -79,7 +78,7 @@ def _kind(data: bytes) -> str:
 
     The extension is never consulted: a workbook saved as `.pdf` extracts as
     a workbook, and a PDF saved as `.bin` extracts as a PDF. The PDF header
-    is searched in the first 1024 bytes rather than prefix-matched — the PDF
+    is searched in the first 1024 bytes rather than prefix-matched - the PDF
     spec tolerates leading garbage there. The ZIP match stays a prefix match:
     Office files open with the local file header, and a PDF must win over a
     ZIP that merely contains the header bytes further in.

@@ -4,24 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pdfluent-haystack"
-version = "0.1.0"
+version = "0.2.0"
 description = "Haystack converter for PDFluent: PDFs to structure-aware Document chunks with page, box and kind, with the local engine or the hosted API."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Innovation Trigger B.V.", email = "team@pdfluent.com" }]
-requires-python = ">=3.9"
-# haystack-ai is Apache-2.0. Local mode needs pdfluent 1.2.0 or later (pdfluent.chunks), tested
-# against 1.4.0; API mode needs no engine, only the key.
-dependencies = ["haystack-ai>=2.0"]
+requires-python = ">=3.11"
+# haystack-ai is Apache-2.0. The floor is the Haystack release CI tests (3.6.0, on Python 3.11 and
+# 3.12); Haystack 3.5 and later need Python 3.11. API mode needs no engine, only the key; local mode
+# needs the engine extra.
+# 1.6.0 is the oldest engine the tests run against and the first one released under MIT;
+# scripts/ci/integrations_say_one_thing.py holds every integration's floor there.
+dependencies = ["haystack-ai>=3.6,<4"]
 keywords = ["haystack", "converter", "pdf", "rag", "pdfluent"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -30,12 +31,13 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-local = ["pdfluent>=1.2.0"]
+local = ["pdfluent>=1.6.0"]
 
 [project.urls]
 Homepage = "https://pdfluent.com"
 Documentation = "https://pdfluent.com/docs"
-Pricing = "https://pdfluent.com/sdk/pricing"
+"API pricing" = "https://pdfluent.com/pricing/"
+"API quickstart" = "https://pdfluent.com/docs/api/quickstart/"
 Repository = "https://github.com/pdfluent/pdfluent-sdk"
 "Bug Tracker" = "https://github.com/pdfluent/pdfluent-sdk/issues"
 

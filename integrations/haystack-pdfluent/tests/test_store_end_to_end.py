@@ -7,6 +7,7 @@ come back with our metadata, and that ``flatten_metadata=True`` leaves scalars.
 """
 
 import os
+from dataclasses import replace
 
 from haystack import Document, Pipeline
 from haystack.components.retrievers.in_memory import InMemoryBM25Retriever, InMemoryEmbeddingRetriever
@@ -54,11 +55,10 @@ def test_a_metadata_filter_selects_the_table():
 
 def test_embedding_retrieval_over_our_documents():
     store, _ = _written(PDFluentConverter())
-    docs = store.filter_documents()
-    for i, doc in enumerate(docs):
-        vec = [0.0] * len(docs)
-        vec[i] = 1.0
-        doc.embedding = vec
+    stored = store.filter_documents()
+    # Haystack 3.x warns when a Document is mutated in place; build new ones instead.
+    docs = [replace(doc, embedding=[1.0 if j == i else 0.0 for j in range(len(stored))])
+            for i, doc in enumerate(stored)]
     store.write_documents(docs, policy=DuplicatePolicy.OVERWRITE)
     target = docs[2]
     query = [0.0] * len(docs)

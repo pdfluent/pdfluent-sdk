@@ -4,7 +4,7 @@ PDF files to Markdown, JSON and RAG chunks, in three calls. It is a thin
 wrapper: the engine underneath is
 [`@pdfluent/node`](https://www.npmjs.com/package/@pdfluent/node), which npm
 pulls in automatically. There is nothing to compile and no system dependency
-to install — on Linux arm64 and Alpine/musl as much as anywhere else, because
+to install - on Linux arm64 and Alpine/musl as much as anywhere else, because
 `@pdfluent/node` 1.1.0 ships a binary for every platform in the matrix below.
 
 ## Install
@@ -13,7 +13,7 @@ to install — on Linux arm64 and Alpine/musl as much as anywhere else, because
 npm install @pdfluent/extract
 ```
 
-It needs Node 18 or later and `@pdfluent/node` 1.1.0 or later (the first
+It needs Node 18 or later and `@pdfluent/node` 1.6.0 or later (1.1.0 was the first
 release with `extractMarkdown`/`extractBlocks`/`extractDocling`). Both
 `require('@pdfluent/extract')` and `import ... from '@pdfluent/extract'` work;
 types ship in the package.
@@ -36,7 +36,7 @@ const doc = toJson('report.pdf') as { name: string; texts: unknown[] }
 console.log(doc.name, doc.texts.length)
 ```
 
-`toJson` returns the file as a Docling `DoclingDocument`, as an object — the
+`toJson` returns the file as a Docling `DoclingDocument`, as an object - the
 same JSON docling-core reads.
 
 ## Command line
@@ -77,6 +77,4 @@ Further levels (vision/OCR) are designed later. PDF only in v1.
 
 ## Licence
 
-AGPL-3.0 or a commercial licence, at your option; see `LICENSE` and
-`LICENSE-COMMERCIAL`. The commercial licence is sold yearly and self-service
-at <https://pdfluent.com/sdk/pricing/>.
+MIT. See [LICENSE](https://github.com/pdfluent/pdfluent-sdk/blob/main/LICENSE). Copyright (c) 2026 Innovation Trigger B.V.

@@ -1,12 +1,11 @@
 # Copyright (c) 2026 Innovation Trigger B.V.
 #
-# PDFluent is available under two licences, at your option: the GNU AGPLv3, or
-# the PDFluent Commercial Licence. See the LICENSE file in this repository --
+# Licensed under the MIT licence. See the LICENSE file in this repository --
 # that file travels with the copy you received, which a URL does not.
 """The metadata and README the PyPI page renders for pdfluent-extract.
 
 Every test pins one thing a published page must carry: the ≤90-character
-summary, the dual licence and its files, the classifiers, the docs/pricing/
+summary, the MIT licence and its file, the classifiers, the docs/pricing/
 source/changelog/issues URLs, the Python floor, the dependency and extras
 pins, and a README with the 3-line quickstart, the two loader examples and a
 licence section. Each test reads only this package directory and needs
@@ -21,6 +20,10 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+# The licence expression has one source: the engine binding manifest.
+ENGINE_LICENCE = tomllib.loads(
+    (ROOT.parents[1] / "crates" / "pdf-python" / "Cargo.toml").read_text(encoding="utf-8")
+)["package"]["license"]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 PRICING = "https://pdfluent.com/sdk/pricing/"
@@ -28,21 +31,21 @@ PRICING = "https://pdfluent.com/sdk/pricing/"
 
 def test_metadata_names_the_package_and_a_short_summary():
     assert PROJECT["name"] == "pdfluent-extract"
-    assert PROJECT["version"] == "0.1.0"
+    assert PROJECT["version"] == "0.2.0"
     assert PROJECT["readme"] == "README.md"
     assert PROJECT["authors"] == [
-        {"name": "Innovation Trigger B.V.", "email": "hello@pdfluent.com"}
+        {"name": "Innovation Trigger B.V.", "email": "team@pdfluent.com"}
     ]
     # The summary is the PyPI listing line: the first words count, ≤ 90 chars.
     assert PROJECT["description"] == (
-        "PDF to Markdown, JSON and RAG chunks — fast, local, no system dependencies"
+        "PDF to Markdown, JSON and RAG chunks - fast, local, no system dependencies"
     )
     assert len(PROJECT["description"]) <= 90
 
 
-def test_licence_is_dual_agpl_or_commercial_and_its_files_ship():
-    assert PROJECT["license"] == "AGPL-3.0-only OR LicenseRef-PDFluent-Commercial"
-    assert PROJECT["license-files"] == ["LICENSE", "LICENSE-COMMERCIAL"]
+def test_licence_is_mit_and_its_file_ships():
+    assert PROJECT["license"] == ENGINE_LICENCE
+    assert PROJECT["license-files"] == ["LICENSE"]
     for name in PROJECT["license-files"]:
         assert (ROOT / name).is_file()
 
@@ -86,7 +89,7 @@ def test_urls_point_at_docs_pricing_source_changelog_and_issues():
 
 def test_python_floor_dependency_and_extras_pins():
     assert PROJECT["requires-python"] == ">=3.8"
-    assert "pdfluent>=1.1.0,<2" in PROJECT["dependencies"]
+    assert "pdfluent>=1.6.0,<2" in PROJECT["dependencies"]
     optional = PROJECT["optional-dependencies"]
     assert "langchain-pdfluent>=0.1" in optional["langchain"]
     assert "llama-index-readers-pdfluent>=0.1" in optional["llamaindex"]
@@ -111,8 +114,7 @@ def test_readme_covers_chunks_loaders_platforms_and_licence():
     assert "manylinux2014" in README
     assert "musllinux_1_2" in README
     assert "## Licence" in README
-    assert "AGPL-3.0 or a commercial licence" in README
-    assert PRICING in README
+    assert "MIT" in README
 
 
 def test_readme_links_are_absolute_because_pypi_renders_no_relative_paths():

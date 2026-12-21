@@ -11,9 +11,15 @@ pip install pdfluent-haystack            # hosted API mode
 pip install "pdfluent-haystack[local]"   # also the local engine
 ```
 
+It needs Python 3.11 or later and Haystack 3.6 or a later 3.x (`haystack-ai`). Local mode also needs `pdfluent`
+1.6.0 or later, which the `local` extra installs.
+
 ## Two modes
 
-Local mode works today. API mode needs the hosted PDFluent API, which is not generally available yet.
+- **Local mode** runs the PDFluent engine on your machine. The PDF does not leave it.
+- **API mode** sends the PDF to the hosted PDFluent API for that one call. Create a key in the
+  [console](https://console.pdfluent.com/signin); the [API quickstart](https://pdfluent.com/docs/api/quickstart/)
+  shows the first call and [API pricing](https://pdfluent.com/pricing/) lists the plans.
 
 ```python
 from pdfluent_haystack import PDFluentConverter
@@ -32,4 +38,4 @@ environment, sent in the `x-api-key` header, and never appears in a repr or an e
 
 ## Licence
 
-This integration is MIT licensed; see `LICENSE`. The PDFluent SDK it calls in local mode (`pdfluent` on PyPI) is licensed separately, under AGPL-3.0 or a commercial licence.
+This integration is MIT licensed; see `LICENSE`. The PDFluent SDK it calls in local mode (`pdfluent` on PyPI) is MIT licensed too.
