@@ -6,10 +6,7 @@
     "strict": true,
     "noEmit": true,
     "types": ["node"],
-    "typeRoots": ["./node_modules/@types"],
-    "paths": {
-      "@pdfluent/node": ["../../../crates/pdf-node/index.d.ts"]
-    }
+    "typeRoots": ["./node_modules/@types"]
   },
   "include": ["index.ts"]
 }

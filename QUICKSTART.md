@@ -63,11 +63,10 @@ cargo run
 ```
 
 **Licence note:** There is no licence key and nothing to activate. Every feature
-is available in every build, and output carries no marker. PDFluent is published
-under the AGPLv3; if you cannot accept the copyleft obligation, the commercial
-licence is a signed order form — see [`docs/licensing.md`](docs/licensing.md).
+is available in every build, and output carries no marker. From release 1.6.0
+PDFluent is published under the MIT licence — see [LICENSE](LICENSE).
 
-**More:** <https://pdfluent.com/docs> · [examples/](crates/pdfluent/tests/) · [CHANGELOG](CHANGELOG.md)
+**More:** <https://pdfluent.com/docs> · [examples](pdfluent-examples/) · [CHANGELOG](CHANGELOG.md)
 
 ---
 
@@ -126,15 +125,6 @@ pip install pdfluent[numpy]    # NumPy array support → page.render().to_numpy(
 
 **Platforms:** Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64.
 Pre-built wheels — no Rust toolchain required.
-
-**Build from source:**
-
-```bash
-pip install maturin
-git clone https://github.com/pdfluent/pdfluent-sdk.git pdfluent
-cd pdfluent/pdfluent-examples/rust
-maturin develop --release
-```
 
 ---
 
@@ -265,15 +255,6 @@ doc.free();
 | `doc.signatures()` | Digital signature info as JSON |
 | `doc.free()` | Release WASM memory (use `using doc = ...` in TS 5.2+) |
 
-**Build WASM from source:**
-
-```bash
-rustup target add wasm32-unknown-unknown
-cargo install wasm-pack
-wasm-pack build crates/xfa-wasm --target web --release
-# Output in crates/xfa-wasm/pkg/
-```
-
 ---
 
 ## Platform Support Matrix
@@ -307,7 +288,7 @@ automatic cleanup.
 ## Links
 
 - **Docs:** <https://pdfluent.com/docs>
-- **Licensing:** [docs/licensing.md](docs/licensing.md)
+- **Licence:** [LICENSE](LICENSE) (MIT)
 - **Pricing:** <https://pdfluent.com/sdk/pricing/>
 - **Issues:** <https://github.com/pdfluent/pdfluent-sdk/issues>
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)

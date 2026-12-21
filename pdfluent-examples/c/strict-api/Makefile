@@ -11,14 +11,16 @@
 #   make check                    # build + link smoke-check (no PDF needed)
 #
 # Prerequisites:
-#   cargo build -p pdf-capi --release   (run from repo root first)
+#   the PDFluent C library (libpdf_capi) and its header, from a PDFluent
+#   release (see https://pdfluent.com/docs/). The engine is not built in this
+#   repository.
 #
-# The Makefile locates the library relative to the standard cargo output
-# directory.  Override LIBDIR and INCDIR if your layout differs.
+# Set PDFLUENT_DIR to the directory that holds lib/ and include/, or override
+# LIBDIR and INCDIR if your layout differs.
 
-REPO_ROOT := ../../..
-LIBDIR    := $(REPO_ROOT)/target/release
-INCDIR    := $(REPO_ROOT)/crates/pdf-capi/include
+PDFLUENT_DIR ?= /usr/local
+LIBDIR    ?= $(PDFLUENT_DIR)/lib
+INCDIR    ?= $(PDFLUENT_DIR)/include
 
 CC        := cc
 WARN      := -Wall -Wextra -Werror

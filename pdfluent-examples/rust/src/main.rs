@@ -1,6 +1,6 @@
 //! PDFluent Rust SDK — golden-path example.
 //!
-//! Pinned to `pdfluent 1.0.0-beta.8` (workspace crate during development).
+//! Pinned to `pdfluent 1.6` from crates.io.
 //!
 //! Demonstrates the canonical SDK lifecycle:
 //!
@@ -10,18 +10,18 @@
 //! 4. Typed error handling using the `Error` enum (no string matching).
 //!
 //! There is no licence step. The crate has no key, no activation call and no
-//! tier: every feature works in every build (#226). The licence you accept is
-//! AGPL-3.0 or the commercial one, and neither is checked at runtime.
+//! tier: every feature works in every build (#226). The crate is MIT from
+//! 1.6.0, and nothing about the licence is checked at runtime.
 //!
 //! Build:
 //!     cargo build
 //!
 //! Run:
 //!     cargo run -- path/to/file.pdf
-//!     cargo run -- ../../tests/corpus-mini/multi-page.pdf
+//!     cargo run -- ../../fixtures/multi-page.pdf
 //!
 //! Without an argument the example falls back to the in-repo fixture
-//! `../../tests/corpus-mini/multi-page.pdf` so that `cargo run` works
+//! `../../fixtures/multi-page.pdf` so that `cargo run` works
 //! out of the box during development.
 
 use std::path::{Path, PathBuf};
@@ -30,7 +30,7 @@ use std::process::ExitCode;
 use pdfluent::{Error, PdfDocument, ResourceLimitKind};
 
 /// Default fixture used when the binary is run without arguments.
-const DEFAULT_FIXTURE: &str = "../../tests/corpus-mini/multi-page.pdf";
+const DEFAULT_FIXTURE: &str = "../../fixtures/multi-page.pdf";
 
 fn main() -> ExitCode {
     // ── 1. Resolve the input path. ───────────────────────────────────────

@@ -42,20 +42,22 @@ WHAT IT CHECKS, on every README a registry renders or a stranger lands on
               needs.
   the seam    every README that states the licence states it as MIT (the SDK is
               MIT since 1.6.0, #1583), so the licence is not spelled a second
-              way in a place the licence guards cannot see. Until 1.5.x this was
-              "AGPL-3.0 or a commercial licence" plus a link to the pricing page.
+              way in a place the licence guards cannot see. Until 1.5.x the
+              READMEs named a dual licence plus a link to the pricing page.
   internal    no internal programme name (Wave 2, Track G, G1, Round 1), no
               internal tracker reference (#358), no link to pdfluent-internal.
               Those mean nothing to a reader of a registry page and they name
               things that are not public.
 
-The metadata descriptions the five registries render beside the README
-(Cargo.toml, pyproject.toml, package.json, the .csproj, the pom, and the
-description the wasm transform writes) go through the offer and figure checks
-too: a description is the first sentence a visitor reads.
+This repository holds the landing page and the framework integrations; the
+engine source left it after 1.6.0. So the README in scope is the landing page,
+and the metadata descriptions are the ones PyPI and npm render beside the
+integrations (pyproject.toml, package.json): a description is the first
+sentence a visitor reads, so it goes through the offer and figure checks too.
+The integration READMEs are not in scope here, as they were not before.
 
-FLOORS, because a scan that reads nothing approves everything: at least 30
-READMEs in scope, and at least one claim ID somewhere in them, so the path that
+FLOORS, because a scan that reads nothing approves everything: the landing page
+must be read, and it must carry at least one claim ID, so the path that
 recognises an ID is exercised on every run.
 
 Usage:
@@ -75,30 +77,37 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PUBLIC_REPO = "https://github.com/pdfluent/pdfluent-sdk"
 PRICING = "https://pdfluent.com/sdk/pricing"
-MINIMUM_READMES = 30
+MINIMUM_READMES = 1
 MINIMUM_CLAIM_IDS = 1
 
-# READMEs that are not published crates but are rendered by a registry, or are
-# the landing page of the public repository.
-ALWAYS = (
-    "README.md",
-    "crates/pdf-python/README.md",
-    "crates/pdf-node/README.md",
-    "crates/xfa-wasm/README.md",
-    "bindings/dotnet/src/PDFluent/README.md",
-    "bindings/java/README.md",
-)
+# The landing page of the public repository.
+ALWAYS = ("README.md",)
 
-# Where the five registries read the one-line description from, and how.
-DESCRIPTIONS: dict[str, tuple[str, str]] = {
-    "crates.io":  ("crates/pdfluent/Cargo.toml",              r'^description\s*=\s*"([^"\n]*)"'),
-    "PyPI":       ("crates/pdf-python/pyproject.toml",        r'^description\s*=\s*"([^"\n]*)"'),
-    "npm node":   ("crates/pdf-node/package.json",            "json:description"),
-    "NuGet":      ("bindings/dotnet/src/PDFluent/PDFluent.csproj", r"(?s)<Description>(.*?)</Description>"),
-    "Maven":      ("bindings/java/pom.xml",                   r"(?s)<description>(.*?)</description>"),
-    "npm wasm":   ("scripts/release/transform-wasm-pkg.sh",   r'd\["description"\]\s*=\s*"([^"\n]*)"'),
-    "wasm crate": ("crates/xfa-wasm/Cargo.toml",              r'^description\s*=\s*"([^"\n]*)"'),
-}
+PYPROJECT_DESCRIPTION = r'^description\s*=\s*"([^"\n]*)"'
+
+
+def integration_dirs(root: pathlib.Path) -> list[pathlib.Path]:
+    """Every integration package: a directory under integrations/ with a manifest."""
+    base = root / "integrations"
+    if not base.is_dir():
+        return []
+    return sorted(d for d in base.iterdir()
+                  if d.is_dir() and ((d / "pyproject.toml").is_file() or (d / "package.json").is_file()))
+
+
+def registry_descriptions(root: pathlib.Path) -> dict[str, tuple[str, str]]:
+    """Where PyPI and npm read each integration's one-line description from, and how."""
+    out: dict[str, tuple[str, str]] = {}
+    for d in integration_dirs(root):
+        rel = d.relative_to(root)
+        if (d / "pyproject.toml").is_file():
+            out[f"PyPI {d.name}"] = (str(rel / "pyproject.toml"), PYPROJECT_DESCRIPTION)
+        if (d / "package.json").is_file():
+            out[f"npm {d.name}"] = (str(rel / "package.json"), "json:description")
+    return out
+
+
+DESCRIPTIONS: dict[str, tuple[str, str]] = registry_descriptions(ROOT)
 
 CLAIM_ID = re.compile(r"\bclaim [A-E]\d{2}\b", re.IGNORECASE)
 
@@ -154,18 +163,8 @@ LICENCE_LINE = re.compile(r"\bMIT\b")
 
 
 def shipped_readmes(root: pathlib.Path) -> list[str]:
-    """Every crate README a registry renders, plus the landing page."""
-    files: list[str] = list(ALWAYS)
-    for manifest in sorted(root.glob("crates/*/Cargo.toml")):
-        text = manifest.read_text(encoding="utf-8", errors="replace")
-        if not re.search(r"^readme\s*=", text, re.M):
-            continue
-        if re.search(r"^publish\s*=\s*false", text, re.M):
-            continue
-        rel = str(manifest.parent.relative_to(root) / "README.md")
-        if rel not in files:
-            files.append(rel)
-    return files
+    """The landing page of the public repository."""
+    return list(ALWAYS)
 
 
 def prose_lines(text: str):
@@ -274,7 +273,7 @@ def judge(root: pathlib.Path = ROOT, files: list[str] | None = None,
     """Every complaint about one tree. Empty when every README is clean."""
     shipped = files is None
     files = shipped_readmes(root) if shipped else files
-    descriptions = DESCRIPTIONS if descriptions is None else descriptions
+    descriptions = registry_descriptions(root) if descriptions is None else descriptions
     problems: list[str] = []
     ids = 0
     seen = 0
@@ -316,8 +315,7 @@ def main() -> int:
     if not problems:
         print(f"[readme-claims] OK: {len(files)} README(s) and "
               f"{len(DESCRIPTIONS)} registry description(s) carry no figure "
-              f"without a claim ID and sell nothing but AGPL-3.0 or a commercial "
-              f"licence.")
+              f"without a claim ID and state the licence as MIT.")
         return 0
     for p in problems:
         print(f"[readme-claims] FATAL: {p}", file=sys.stderr)

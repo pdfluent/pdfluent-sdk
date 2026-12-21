@@ -38,8 +38,8 @@ Console.WriteLine(new string('─', 50));
 try
 {
     // There is no licence step. The package has no key, no activation call
-    // and no tier: every feature works in every build (#226). The licence you
-    // accept is AGPL-3.0 or the commercial one, and neither is checked here.
+    // and no tier: every feature works in every build (#226). The package is
+    // MIT from 1.6.0, and nothing about the licence is checked here.
 
     // ── G1: Open ─────────────────────────────────────────────────────────────
     using PdfDocument doc = useFile

@@ -75,8 +75,8 @@ that is not yours is not a report we can act on.
 
 ### Fuzzing
 
-20 libfuzzer targets (declared in `fuzz/Cargo.toml`, sources in
-`fuzz/fuzz_targets/`) cover the input-facing APIs:
+20 libfuzzer targets, kept with the engine source (which is not built in this
+repository), cover the input-facing APIs:
 
 - `fuzz_pdf_parser` — PDF parsing and xref resolution
 - `fuzz_content_stream` — Content stream operator parsing
@@ -99,15 +99,15 @@ that is not yours is not a report we can act on.
 - `fuzz_g3_content_stream` — Content-stream tokenizer
 - `fuzz_xfa_template` — XFA DOM data-XML parsing
 
-Three runs are scheduled over them: a build of all 20 targets whenever `fuzz/`
-or `crates/` changes, so a target cannot rot unnoticed; a 60-second smoke run
+Three runs are scheduled over them: a build of all 20 targets whenever the
+fuzz targets or the engine change, so a target cannot rot unnoticed; a 60-second smoke run
 nightly over the seven core targets (`fuzz_pdf_parser`, `fuzz_content_stream`,
 `fuzz_xref`, `fuzz_filters`, `fuzz_data_dom`, `fuzz_formcalc`, `fuzz_som_path`);
 and a 120-second run weekly over all 20. Any crash fails the run and its
 reproducer is kept.
 
-Run a target yourself with `cargo +nightly fuzz run <target>`; `fuzz/README.md`
-describes what to do with a crash it finds.
+A crash you find in the engine is a vulnerability report: send it as described
+above, not as a public issue.
 
 ### Dependency management
 

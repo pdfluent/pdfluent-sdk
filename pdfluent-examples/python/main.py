@@ -1,6 +1,6 @@
 """PDFluent Python SDK — golden-path example.
 
-Pinned to ``pdfluent==1.0.0b8`` (see ``requirements.txt``).
+Pinned to ``pdfluent>=1.6.0`` (see ``requirements.txt``).
 
 Demonstrates the canonical lifecycle:
 
@@ -13,21 +13,17 @@ Demonstrates the canonical lifecycle:
    is not yet exported.
 
 There is no licence step. The binding has no key, no activation call and no
-tier: every feature works in every build (#226). The licence you accept is
-AGPL-3.0 or the commercial one, and neither is checked at runtime.
+tier: every feature works in every build (#226). The package is MIT from
+1.6.0, and nothing about the licence is checked at runtime.
 
 Run:
     python main.py path/to/file.pdf
-    python main.py ../../tests/corpus-mini/multi-page.pdf
+    python main.py ../../fixtures/multi-page.pdf
 
 When called without an argument the script falls back to the in-repo
 fixture so the example runs out of the box during development.
 
-Install (during beta development against the in-tree binding)::
-
-    pip install -e ../../crates/pdf-python
-
-Or, when the binding is published to PyPI::
+Install the binding from PyPI::
 
     pip install -r requirements.txt
 """
@@ -44,8 +40,7 @@ import pdfluent
 # Default fixture used when the script is run without arguments.
 DEFAULT_FIXTURE: Path = (
     Path(__file__).resolve().parent.parent.parent
-    / "tests"
-    / "corpus-mini"
+    / "fixtures"
     / "multi-page.pdf"
 )
 
